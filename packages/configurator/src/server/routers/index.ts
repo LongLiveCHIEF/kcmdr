@@ -1,11 +1,9 @@
 // src/server/router/index.ts
 import { statSync } from 'fs';
 
-import { wifiRouter } from '@/server/routers/wifi';
 import { mcuRouter } from '@/server/routers/mcu';
 import { promisify } from 'util';
 import { exec } from 'child_process';
-import { getWirelessInterface } from '@/server/helpers/iw';
 import { klippyExtensionsRouter } from '@/server/routers/klippy-extensions';
 import { moonrakerExtensionsRouter } from '@/server/routers/moonraker-extensions';
 import { printerRouter } from '@/server/routers/printer';
@@ -54,20 +52,18 @@ export const appRouter = router({
 		return await promisify(exec)(`cat ${releaseFile}`).then(({ stdout }) => stdout.trim().replace('RatOS ', ''));
 	}),
 	ipAddress: publicProcedure.query(async () => {
-		const wirelessInterface = await getWirelessInterface();
-		const iface = wirelessInterface == null || wirelessInterface.trim() === '' ? 'eth0' : wirelessInterface.trim();
+		// The host's first IPv4 address outside loopback, whichever interface NetworkManager brought up.
 		try {
-			return (
-				(await promisify(exec)(`ip address | grep "${iface}"`).then(
-					({ stdout }) => stdout.match(/inet\s(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/)?.[1],
-				)) ?? 'Unknown IP'
-			);
+			const { stdout } = await promisify(exec)('ip -4 -o address show scope global');
+			for (const line of stdout.split('\n')) {
+				const match = line.match(/^\d+:\s+(\S+)\s+inet\s(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\//);
+				if (match != null && match[1] !== 'lo') {
+					return match[2];
+				}
+			}
+			return 'Unknown IP';
 		} catch (e) {
-			return (
-				await promisify(exec)(
-					'ip address | grep "inet" | grep -v "inet6" | grep -v "127.0.0.1" | awk \'{print $2}\' | cut -d "/" -f 1 | head -n 1',
-				)
-			).stdout.trim();
+			return 'Unknown IP';
 		}
 	}),
 	resetCache: publicProcedure.mutation(async () => {
@@ -92,7 +88,6 @@ export const appRouter = router({
 	}),
 	mcu: mcuRouter,
 	printer: printerRouter,
-	wifi: wifiRouter,
 	'klippy-extensions': klippyExtensionsRouter,
 	'moonraker-extensions': moonrakerExtensionsRouter,
 	analysis: analysisRouter,

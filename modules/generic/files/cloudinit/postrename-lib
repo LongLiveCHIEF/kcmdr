@@ -183,8 +183,9 @@ fix_ratos() {
     app_dir="${install_dir}/packages/configurator"
     [[ -d "${install_dir}" ]] || return 0
 
-    # sudoers whitelist for the configurator's helper scripts
-    for f in /etc/sudoers.d/031-ratos-configurator-scripts /etc/sudoers.d/031-ratos-configurator-wifi; do
+    # sudoers whitelists for the configurator's helper scripts (70-ratos) and the configuration's
+    # maintenance scripts (ratos-install.sh)
+    for f in /etc/sudoers.d/031-ratos-configurator-scripts /etc/sudoers.d/030-ratos-githooks; do
         [[ -f "${f}" ]] || continue
         sed -i -e "s|^@BASE_USER@ |${DEFAULT_USER} |" -e "s|/home/@BASE_USER@/|${home}/|g" "${f}"
     done

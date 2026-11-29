@@ -86,7 +86,9 @@ To build it locally, run the following. The output goes to `dist/release` at the
 pnpm nx run ratos-configurator:package
 ```
 
-The image module `modules/generic/70-ratos` installs it to `~/ratos-configurator`: service, sudoers whitelist, udev rules, logrotate, the `ratos` command, and the RatOS configuration (`ratos-install.sh` / `ratos-post-install.sh`).
+The image module `modules/generic/70-ratos` installs it to `~/ratos-configurator`: service, sudoers whitelist, udev rules, logrotate, the `ratos` command, and the RatOS configuration (`ratos-install.sh`). It then starts the configurator once so the Klipper extensions that the initial `printer.cfg` uses are registered and linked before the first boot.
+
+The configurator doesn't manage the user, hostname or network. Those are set with [Raspberry Pi Imager's OS customisation](https://www.raspberrypi.com/documentation/computers/imager.html#os-customisation), which MainsailOS applies through cloud-init, and the network is run by NetworkManager.
 
 #### Updates and settings
 

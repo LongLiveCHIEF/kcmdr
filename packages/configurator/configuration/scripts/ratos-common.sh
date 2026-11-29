@@ -30,25 +30,11 @@ run_as_user() {
 
 # System package requirements for RatOS (read by Moonraker and scripts)
 # shellcheck disable=SC2034
-PKGLIST="python3-numpy python3-matplotlib curl git libopenblas-base"
+PKGLIST="python3-numpy python3-matplotlib curl git"
 
 report_status()
 {
     echo -e "\n\n###### $1"
-}
-
-disable_modem_manager()
-{
-	report_status "Checking if ModemManager is enabled..."
-	
-	if ! $SUDO systemctl is-enabled ModemManager.service &> /dev/null; then
-		report_status "Disabling ModemManager..."
-		$SUDO systemctl disable ModemManager.service
-	else
-		report_status "ModemManager is already disabled.."
-	fi
-	report_status "Masking ModemManager to ensure it won't start in the future..."
-	$SUDO systemctl mask ModemManager.service
 }
 
 update_beacon_fw()

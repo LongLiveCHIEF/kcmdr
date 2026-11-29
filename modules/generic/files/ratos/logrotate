@@ -8,11 +8,13 @@
 ####
 
 
-/home/@BASE_USER@/printer_data/logs/ratos-configurator.log {
+# The configurator's own log, and the service's console output (StandardOutput in
+# ratos-configurator.service). Both are appended to, so copytruncate is safe.
+/home/@BASE_USER@/printer_data/logs/ratos-configurator.log /var/log/ratos-configurator.log {
     rotate 3
     missingok
     notifempty
-    copy
+    copytruncate
     daily
     dateext
     dateformat .%Y-%m-%d
