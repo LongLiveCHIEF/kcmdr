@@ -151,7 +151,8 @@ stop_server() {
         wait "${SERVER_PID}" 2>/dev/null || true
         SERVER_PID=""
     fi
-    pkill -u "${BASE_USER}" -f "next/dist/bin/next start" 2>/dev/null || true
+    # Next.js renames its process to next-router-worker, so its original command line no longer matches
+    pkill -u "${BASE_USER}" -f "next-router-worker" 2>/dev/null || true
     rm -f "${BUILD_SUDOERS}"
 }
 trap stop_server EXIT
@@ -163,7 +164,9 @@ EOF
 as_user env RATOS_ENV_FILE="${ENV_FILE}" "${APP_DIR}/configuration/scripts/ratos-install.sh"
 
 echo "Starting the RatOS configurator"
-as_user env RATOS_ENV_FILE="${ENV_FILE}" NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 \
+# Call sudo directly, not through as_user: a backgrounded function runs in a subshell, so $! would
+# be that subshell and killing it would leave sudo and node running (and the chroot's /dev busy).
+sudo -u "${BASE_USER}" -H env RATOS_ENV_FILE="${ENV_FILE}" NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 \
     bash -c "set -a; source '${ENV_FILE}'; set +a; cd '${APP_DIR}' && exec node node_modules/next/dist/bin/next start" \
     > "${SERVER_LOG}" 2>&1 &
 SERVER_PID=$!
