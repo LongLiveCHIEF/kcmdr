@@ -22,39 +22,47 @@ If you are upgrading from 2.1.0-RC3, make sure you've read the [upgrade guide](/
 There are multiple examples of bad quality sd cards causing boot and corruption issues. It's highly recommended to get SanDisk Ultra U1 A1 cards (16GB or larger) from an official source to ensure long life and reliable operation of your Raspberry Pi.
 :::
 
-Download the newest release (download the RatOS-\*.img.xz file under the assets dropdown) of [RatOS on github](https://github.com/Rat-Os/RatOS/releases).
-Then use [RUFUS](https://rufus.ie/en/) (Windows only) or [Raspberry Pi Imager](https://www.raspberrypi.com/software/) to write that image to the SD card that goes into your raspberry pi (16GB or larger).
-If you're using the Raspberry Pi Imager, make absolutely sure you've disabled custom/additional settings, or it will break the RatOS hotspot and network configuration. Problems are often reported when using [Balena Etcher](https://www.balena.io/etcher/) so it is no longer recommended.
+Download the newest release of [RatOS on github](https://github.com/Rat-Os/RatOS/releases) (under the assets dropdown). Pick the image for your board:
 
-Note: this will destroy all data on the card!
-
-:::info
-It is recommended to use the 32-bit (`rpi32`) version of the image, 64-bit (`rpi64`) caused too high memory usage in some situations and is no longer provided.
-:::
+- Raspberry Pi 3, 4 and 5: `*-RatOS-raspberry_pi-arm64-trixie-*.img.xz` (64-bit)
+- Raspberry Pi 1 and 2: `*-RatOS-raspberry_pi-armhf-trixie-*.img.xz` (32-bit)
+- BTT CB1 and Orange Pi boards: the `*-RatOS-armbian-<board>-trixie-*.img.xz` image for your board
 
 <Button class="button button--primary" href="https://github.com/Rat-Os/RatOS/releases">Download RatOS</Button>
 
-### WIFI or Ethernet
+### Write the image and configure your network
 
-1. Wait for the RatOS wifi hotspot to show up
+Use [Raspberry Pi Imager](https://www.raspberrypi.com/software/) to write the image to the SD card (16GB or larger), and use its [OS customisation](https://www.raspberrypi.com/documentation/computers/imager.html#os-customisation) to set up your printer. RatOS applies these settings on first boot; the RatOS configurator doesn't manage them.
 
-When the RatOS image has been written to the SD card, insert the SD card into the Raspberry Pi and turn on the Pi. After a few minutes the raspberry pi will host a hotspot called "RatOS", join this hotspot on your phone or a PC/Laptop with wifi, the password is "raspberry". 
+1. Choose your device, then under Operating System choose **Use custom** and select the downloaded `.img.xz` file.
+2. Choose your SD card.
+3. When Imager offers OS customisation, edit the settings:
+	- **Hostname**: the name you'll use to reach your printer, for example `ratos` for `http://ratos.local`.
+	- **Username and password**: the user you'll log in with over SSH.
+	- **Wireless LAN**: your Wi-Fi network name, password and country. Skip this if your printer uses Ethernet.
+	- **Services**: enable SSH if you want to log in remotely.
+4. Write the card.
 
-2. Open the RatOS configurator and complete the first step in the setup wizard to configure wifi and hostname
-	* If you're using a pi with Ethernet, you can use an ethernet cable instead and skip the wifi setup step.
+Note: this will destroy all data on the card!
 
-When connected, open [http://RatOS.local/configure](http://RatOS.local/configure) or [http://192.168.50.1/configure](http://192.168.50.1/configure) and follow the instructions presented there to setup wifi and your printers hostname.
+If you write the image with another tool, such as [Rufus](https://rufus.ie/en/) or `dd`, there is no OS customisation: use Ethernet, or set up Wi-Fi with the `headless_nm.txt` file on the card's boot partition as described in `WiFi-README.txt` next to it. The hostname is then `ratos` and the user is `pi`, with the password `raspberry` on Raspberry Pi images and `armbian` on the BTT CB1 and Orange Pi images; change the password after logging in.
+
+### First boot
+
+1. Insert the SD card into your printer's Raspberry Pi and turn it on.
+
+The first boot takes a few minutes while RatOS applies your settings. Your printer then joins the Wi-Fi network you configured, or your wired network if it's connected with an Ethernet cable.
+
+2. Open Mainsail and update RatOS before setting up your printer.
+
+Open `http://<your-hostname>.local/` in your browser, for example [http://ratos.local/](http://ratos.local/). This takes you to Mainsail, which you'll use to update RatOS and all related packages to the latest version (see [Updating RatOS](#updating-ratos) below).
 
 <div className="text-amber-400 font-medium">
-**Do NOT continue to the next step in the setup wizard before updating the software!**
+**Do NOT start the setup wizard before updating the software!**
 </div>
 
-3. Open mainsail before continuing to the next step in the setup wizard.
-
-After completing the wifi setup wizard, RatOS will reboot your pi which will now join your wifi network. Wait a couple of minutes for it to boot up, then open [http://RatOS.local/config](http://RatOS.local/config) in your browser (or whatever hostname you chose during setup). This will take you to Mainsail, which we'll now use to update RatOS and all related packages to the latest version.
-
 :::info Troubleshooting
-If you cannot connect to http://RatOS.local/config but the RatOS hotspot doesn't show up, try looking up the IP of your pi on your routers admin interface and use that instead. Eg: http://192.168.0.123/config.
+If `http://<your-hostname>.local/` doesn't load, look up your printer's IP address in your router's admin interface and use that instead, eg: http://192.168.0.123/. If your printer doesn't join your Wi-Fi network, check the Wireless LAN settings you entered in Raspberry Pi Imager, or connect it with an Ethernet cable.
 :::
 
 ## Updating RatOS

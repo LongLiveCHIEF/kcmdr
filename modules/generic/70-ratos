@@ -55,7 +55,6 @@ create_user_directories
 echo "Installing the RatOS configurator release"
 as_user mkdir -p "${INSTALL_DIR}"
 as_user tar -xzf "${CONFIGURATOR_RELEASE}" -C "${INSTALL_DIR}"
-cat "${INSTALL_DIR}/release_info.json"
 
 ########################################
 # Per-printer settings                 #
@@ -84,18 +83,13 @@ fi
 # Privileges for configurator scripts  #
 ########################################
 
+# The configurator flashes and compiles board firmware through these scripts. User, hostname and
+# network are set with Raspberry Pi Imager's OS customisation (cloud-init) instead.
 install_sudoers 031-ratos-configurator-scripts << EOF
-${BASE_USER}  ALL=(ALL) NOPASSWD: ${SCRIPT_DIR}/add-wifi-network.sh
-${BASE_USER}  ALL=(ALL) NOPASSWD: ${SCRIPT_DIR}/change-hostname.sh
 ${BASE_USER}  ALL=(ALL) NOPASSWD: ${SCRIPT_DIR}/dfu-flash.sh
 ${BASE_USER}  ALL=(ALL) NOPASSWD: ${SCRIPT_DIR}/board-script.sh
 ${BASE_USER}  ALL=(ALL) NOPASSWD: ${SCRIPT_DIR}/flash-path.sh
 ${BASE_USER}  ALL=(ALL) NOPASSWD: ${SCRIPT_DIR}/klipper-compile.sh
-EOF
-
-install_sudoers 031-ratos-configurator-wifi << EOF
-${BASE_USER}  ALL=(ALL) NOPASSWD: /usr/sbin/iw
-${BASE_USER}  ALL=(ALL) NOPASSWD: /usr/sbin/wpa_cli
 EOF
 
 ########################################
@@ -106,8 +100,6 @@ ln -sf "${SCRIPT_DIR}/ratos.rules" /etc/udev/rules.d/97-ratos.rules
 ln -sf "${SCRIPT_DIR}/vaoc.rules" /etc/udev/rules.d/97-vaoc.rules
 
 sed "s|@BASE_USER@|${BASE_USER}|g" /files/ratos/logrotate > /etc/logrotate.d/ratos-configurator
-# Written by the RatOS udev scripts (klipper-mcu-added.sh)
-touch /var/log/ratos.log
 
 ln -sf "${CLI_DIR}/bin/ratos" /usr/local/bin/ratos
 
@@ -117,14 +109,10 @@ ln -sf "${CLI_DIR}/bin/ratos" /usr/local/bin/ratos
 
 as_user ln -sfn "${APP_DIR}/configuration" "${CONFIG_DIR}/RatOS"
 
-# Theme repository and branch as Moonraker's update manager tracks them
-THEME_SECTION=$(awk '
-    /^\[update_manager RatOSTheme\]/ { in_section = 1; next }
-    /^\[/ { in_section = 0 }
-    in_section { print }
-' "${APP_DIR}/configuration/moonraker.conf")
-THEME_REPO=$(echo "${THEME_SECTION}" | sed -nE 's/^origin:[[:space:]]*//p')
-THEME_BRANCH=$(echo "${THEME_SECTION}" | sed -nE 's/^primary_branch:[[:space:]]*//p')
+# Moonraker updates the theme but doesn't clone it: use the repository and branch it tracks
+read -r THEME_REPO THEME_BRANCH < <(awk '/^\[/ { s = ($0 == "[update_manager RatOSTheme]") }
+    s && $1 == "origin:" { o = $2 } s && $1 == "primary_branch:" { b = $2 } END { print o, b }' \
+    "${APP_DIR}/configuration/moonraker.conf")
 as_user git clone --branch "${THEME_BRANCH}" "${THEME_REPO}" "${CONFIG_DIR}/.theme"
 
 # RatOS's moonraker.conf includes the defaults from the RatOS configuration
@@ -133,17 +121,22 @@ install -o "${BASE_USER}" -g "${BASE_USER}" -m 0644 /files/ratos/moonraker.conf 
 if [ -d /etc/avahi ]; then
     install -m 0644 /files/ratos/avahi-daemon.conf /etc/avahi/avahi-daemon.conf
 fi
-as_user git config --global pull.ff only
+
+# ModemManager probes new USB serial devices with AT commands, which disrupts control boards and
+# toolboards (/dev/ttyACM*) while Klipper connects or they are flashed
+systemctl mask ModemManager.service
 
 ########################################
 # Install the RatOS configuration      #
 ########################################
 
-# ratos-install.sh sets up printer.cfg, board udev rules, Beacon and system packages. The
-# configurator then registers and links the Klipper and Moonraker extensions when it starts (so
-# Beacon must be installed first), and ratos-post-install.sh needs it running too. Both scripts run
-# as the user (as on RatOS v2.1.x, so the configuration's environment.sh picks that user) and use
-# sudo for system changes; the build-only sudoers entry is removed afterwards.
+# ratos-install.sh sets up printer.cfg, board udev rules, Beacon and system packages. It runs as
+# the user (so the configuration's environment.sh picks that user) and uses sudo for system
+# changes, through a build-only sudoers entry that is removed afterwards.
+#
+# The initial printer.cfg loads RatOS Klipper extensions ([ratos], [fastconfig], ...), which the
+# configurator registers and links when it starts. Start it once here, after Beacon is installed,
+# so Klipper finds them on first boot.
 SERVER_PID=""
 stop_server() {
     if [ -n "${SERVER_PID}" ]; then
@@ -178,8 +171,5 @@ if ! timeout 300 bash -c 'until curl -s -o /dev/null "http://localhost:3000/conf
     exit 1
 fi
 
-as_user env RATOS_ENV_FILE="${ENV_FILE}" "${APP_DIR}/configuration/scripts/ratos-post-install.sh"
-
 stop_server
 trap - EXIT
-cat "${SERVER_LOG}"

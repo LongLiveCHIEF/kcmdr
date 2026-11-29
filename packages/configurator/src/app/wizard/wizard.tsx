@@ -9,12 +9,7 @@ import { useRecoilValue } from 'recoil';
 import { PrinterState } from '@/recoil/printer';
 import { PrinterConnectionHeader } from '@/components/common/printer-state-header';
 
-interface WizardProps {
-	isConnectedToWifi?: boolean;
-	hasWifiInterface?: boolean;
-}
-
-export const Wizard: React.FC<WizardProps> = (props) => {
+export const Wizard: React.FC = () => {
 	const { data: version } = trpc.version.useQuery(undefined, { keepPreviousData: true, refetchOnMount: false });
 	const { data: ip } = trpc.ipAddress.useQuery(undefined, { keepPreviousData: true, refetchOnMount: false });
 	const selectedPrinter = useRecoilValue(PrinterState);
@@ -25,7 +20,7 @@ export const Wizard: React.FC<WizardProps> = (props) => {
 				description={`RatOS ${version} @ ${ip}`}
 			/>
 			{/* Page body */}
-			<SetupSteps {...props} />
+			<SetupSteps />
 		</>
 	);
 };

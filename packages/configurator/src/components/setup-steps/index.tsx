@@ -9,16 +9,10 @@ import { VerticalSteps } from '@/components/common/vertical-steps';
 import { HardwareSelection } from '@/components/setup-steps/hardware-selection';
 import { MCUPreparation } from '@/components/setup-steps/mcu-preparation';
 import { PrinterSelection } from '@/components/setup-steps/printer-selection';
-import { WifiSetup } from '@/components/setup-steps/wifi-setup';
 import { WizardComplete } from '@/components/setup-steps/wizard-complete';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useLocalPathname } from '@/app/_hooks/navigation';
 import { Card } from '@/components/common/card';
-
-interface WizardProps {
-	isConnectedToWifi?: boolean;
-	hasWifiInterface?: boolean;
-}
 
 const makeSteps = (toolheads: ToolheadConfiguration<any>[], isConfigValid: boolean): StepScreen[] => {
 	let nextIndex = 0;
@@ -27,13 +21,6 @@ const makeSteps = (toolheads: ToolheadConfiguration<any>[], isConfigValid: boole
 		return (nextIndex + '').padStart(2, '0');
 	};
 	const result: StepScreen[] = [
-		{
-			id: getNextIndex(),
-			name: 'Network connectivity',
-			description: 'Setup Wifi or Ethernet connectivity',
-			href: '#',
-			renderScreen: (screenProps) => <WifiSetup {...screenProps} key={screenProps.key} />,
-		},
 		{
 			id: getNextIndex(),
 			name: 'Printer Selection',
@@ -114,17 +101,16 @@ const LoadScreen: React.FC = () => {
 	);
 };
 
-export const SetupSteps: React.FC<WizardProps> = (props) => {
+export const SetupSteps: React.FC = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
 	const pathname = useLocalPathname();
 	const ths = useRecoilValue(LoadablePrinterToolheadsState);
 	const steps = useMemo(() => makeSteps(ths, ths?.length > 0), [ths]);
 	const uriStep = searchParams?.get('step') ? parseInt(searchParams?.get('step') ?? '', 10) : null;
-	const defaultStep = props.hasWifiInterface && !props.isConnectedToWifi ? 0 : 1;
 
 	const { currentStepIndex, setCurrentStepIndex, screenProps, currentStep } = useSteps({
-		step: uriStep != null && uriStep < steps.length ? uriStep : defaultStep,
+		step: uriStep != null && uriStep < steps.length ? uriStep : 0,
 		onStepChange: (step) => {
 			'use client';
 			router.push(`${pathname}?step=${step}`, undefined);
