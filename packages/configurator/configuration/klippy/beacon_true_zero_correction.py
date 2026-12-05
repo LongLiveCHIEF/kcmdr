@@ -8,6 +8,7 @@ import os
 import math, time, logging, socket
 import numpy as np
 from . import probe
+from .ratos import select_beacon_probe
 
 
 # NOTE: Not tested with multi-beacon setup. The design seeks to pass through the SENSOR argument, so multi-beacon
@@ -165,6 +166,7 @@ class BeaconTrueZeroCorrection:
 			sensor = gcmd.get('SENSOR', None)
 			if sensor:
 				probe_args['SENSOR'] = sensor
+			select_beacon_probe(self.printer, probe_args)
 
 			probe_gcmd = self.gcode.create_gcode_command(
 				gcmd.get_command(),
@@ -284,6 +286,8 @@ class BeaconTrueZeroCorrection:
 		sensor = gcmd.get('SENSOR', None)
 		if sensor:
 			probe_args['SENSOR'] = sensor
+		# Contact probing must select Beacon's contact probe explicitly, see select_beacon_probe
+		select_beacon_probe(self.printer, probe_args)
 
 		return self.gcode.create_gcode_command(
 			gcmd.get_command(),

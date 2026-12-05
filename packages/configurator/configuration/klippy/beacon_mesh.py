@@ -23,7 +23,7 @@ from dataclasses import dataclass
 
 from . import bed_mesh as BedMesh
 from . import probe
-from .ratos import BeaconProbingRegions, BackgroundDisplayStatusProgressHandler
+from .ratos import BeaconProbingRegions, BackgroundDisplayStatusProgressHandler, select_beacon_probe
 
 DEFAULT_REACTOR_PAUSE_OFFSET = 0.006 # 6ms
 
@@ -1666,6 +1666,8 @@ class CotemporalProbingHelper:
 		sensor = gcmd.get('SENSOR', None)
 		if sensor:
 			probe_args['SENSOR'] = sensor
+		# Select Beacon's contact or proximity probe explicitly, see select_beacon_probe
+		select_beacon_probe(self.printer, probe_args)
 
 		return self.gcode.create_gcode_command(
 			gcmd.get_command(),

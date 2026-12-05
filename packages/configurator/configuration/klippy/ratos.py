@@ -19,6 +19,36 @@ def _download_task(url, path):
 	urllib.request.urlretrieve(url, path)
 	return True
 
+def select_beacon_probe(printer, probe_args):
+	"""
+	Adds PROBE=<name> to probe_args for a probe command that RatOS passes straight to
+	probe.ProbePointsHelper.start_probe(), and returns probe_args.
+
+	With Kalico's probe list, Beacon registers its contact and proximity modes as separate probes
+	(beacon_contact and beacon_proximity, or beacon_<sensor>_contact and so on for named sensors).
+	ProbePointsHelper picks the probe from PROBE=, or uses the default probe, and ignores
+	PROBE_METHOD. Beacon only maps PROBE_METHOD to PROBE= for the G-code commands it wraps, so
+	commands built in code must name the probe themselves. The name comes from the Beacon object
+	for probe_args['SENSOR'] (or the default sensor), so setups with more than one Beacon work.
+
+	probe_args keeps PROBE_METHOD for Beacon versions that don't register separate probes; for
+	those, and when PROBE= is already set, probe_args is returned unchanged.
+	"""
+	method = probe_args.get('PROBE_METHOD')
+	if method is None or 'PROBE' in probe_args:
+		return probe_args
+	sensor = probe_args.get('SENSOR') or None
+	beacons = printer.lookup_object('beacons', None)
+	if beacons is not None:
+		beacon = beacons.sensors.get(sensor)
+	else:
+		beacon = printer.lookup_object('beacon', None) if sensor is None else None
+	registered_probe = getattr(beacon, 'registered_probe_' + method.lower(), None)
+	probe_name = getattr(registered_probe, 'probe_name', None)
+	if probe_name:
+		probe_args['PROBE'] = probe_name
+	return probe_args
+
 BeaconProbingRegions = namedtuple('BeaconProbingRegions', 
 	[
 		'x_offset',

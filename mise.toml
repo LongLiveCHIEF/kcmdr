@@ -6,6 +6,7 @@ experimental = true
 node = "26.13.1"
 pnpm = "12"
 python = "3.13.12"
+github-cli = "latest"
 
 [hooks]
 postinstall = [
