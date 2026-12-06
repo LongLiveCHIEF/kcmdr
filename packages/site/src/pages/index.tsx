@@ -1,5 +1,6 @@
 import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
+import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import {
 	ArrowRightLeftIcon,
 	BugOffIcon,
@@ -114,6 +115,7 @@ const footerNavigation = {
 
 export default function Index() {
 	const { siteConfig } = useDocusaurusContext();
+	const { withBaseUrl } = useBaseUrlUtils();
 	return (
 		<div className="bg-zinc-950">
 			<Layout>
@@ -213,7 +215,7 @@ export default function Index() {
 						<div className="mx-auto max-w-7xl px-6 lg:px-8">
 							<img
 								alt="App screenshot"
-								src="/img/ratos-configurator-hardware-selection.png"
+								src={withBaseUrl("/img/ratos-configurator-hardware-selection.png")}
 								width={2432}
 								height={1442}
 								className="mb-[-5%] rounded-xl shadow-2xl ring-1 ring-white/10"
@@ -307,7 +309,7 @@ export default function Index() {
 						>
 							<img
 								alt="RatRig"
-								src="/img/logos/ratrig-logo.png"
+								src={withBaseUrl("/img/logos/ratrig-logo.png")}
 								width={158}
 								height={48}
 								className="col-span-2 max-h-12 w-full object-contain grayscale transition-all duration-300 hover:grayscale-0 lg:col-span-1"

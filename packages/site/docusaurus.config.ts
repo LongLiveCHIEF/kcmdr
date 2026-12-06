@@ -12,8 +12,10 @@ const darkCodeTheme = themes.dracula;
 const config: Config = {
 	title: "RatOS",
 	tagline: "The easy way to run Klipper on your 3D printer",
-	url: "https://os.ratrig.com",
-	baseUrl: "/",
+	// The deploy-docs workflow sets these from the repository's GitHub Pages settings, so each
+	// fork builds for its own Pages address (https://<owner>.github.io/<repo>/ or a custom domain).
+	url: process.env.SITE_URL || "https://os.ratrig.com",
+	baseUrl: process.env.SITE_BASE_URL || "/",
 	onBrokenLinks: "throw",
 	onBrokenMarkdownLinks: "warn",
 	favicon: "img/favicon.png",

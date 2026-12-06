@@ -4,9 +4,11 @@ import { Button } from "../ui/button";
 import { LogoSparkles } from "../ui/logo-sparkles";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
+import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import { TextReveal } from "../ui/text-effect";
 
 export const Hero = () => {
+	const { withBaseUrl } = useBaseUrlUtils();
 	const [isZoomed, setIsZoomed] = useState(false);
 	const ref = useRef<HTMLDivElement>(null);
 	const zoom = useCallback(() => {
@@ -255,7 +257,7 @@ export const Hero = () => {
 					<div className="max-w-3xl flex-none sm:max-w-5xl lg:max-w-none">
 						<img
 							alt="App screenshot"
-							src="/img/ratos-configurator-printer-selection.png"
+							src={withBaseUrl("/img/ratos-configurator-printer-selection.png")}
 							width={2208}
 							height={1185}
 							onClick={animatedIn ? zoom : undefined}

@@ -1,24 +1,33 @@
 name: Deploy docs to GitHub Pages
 
-# Builds the RatOS site (packages/site) and publishes it to the gh-pages branch.
-# Note: packages/site/static/CNAME (os.ratrig.com) is published with it.
+# Builds the RatOS site (packages/site) and deploys it to this repository's GitHub Pages site.
+# Only the workflow's own GITHUB_TOKEN is used, so a fork deploys to its own Pages site once
+# Settings > Pages > Build and deployment > Source is set to "GitHub Actions".
+# The site's URL and base path come from those Pages settings (https://<owner>.github.io/<repo>/,
+# or the custom domain configured there).
 on:
   push:
     branches: [main]
-    paths: [packages/site/**]
+    paths:
+      - packages/site/**
+      - .github/workflows/deploy-docs.yml
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
+# One deployment at a time; a newer run waits instead of cancelling a deployment in progress.
 concurrency:
-  group: deploy-docs
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy to GitHub Pages
+  build:
+    name: Build site
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the Pages settings
     steps:
       - uses: actions/checkout@v4
 
@@ -35,12 +44,30 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Read GitHub Pages settings
+        id: pages
+        uses: actions/configure-pages@v6
+
       - name: Build website
         run: pnpm exec nx run site:build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          SITE_BASE_URL: ${{ steps.pages.outputs.base_path }}/
 
-      # Docs: https://github.com/peaceiris/actions-gh-pages#%EF%B8%8F-docusaurus
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./packages/site/dist
+          path: packages/site/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
