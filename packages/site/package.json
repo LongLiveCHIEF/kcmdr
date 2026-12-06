@@ -7,7 +7,6 @@
 		"start": "docusaurus start --host 0.0.0.0",
 		"build": "docusaurus build --out-dir dist",
 		"swizzle": "docusaurus swizzle",
-		"deploy": "docusaurus deploy",
 		"clear": "docusaurus clear",
 		"serve": "docusaurus serve",
 		"write-translations": "docusaurus write-translations",
@@ -72,6 +71,15 @@
 	"nx": {
 		"targets": {
 			"build": {
+				"inputs": [
+					"default",
+					{
+						"env": "SITE_URL"
+					},
+					{
+						"env": "SITE_BASE_URL"
+					}
+				],
 				"outputs": [
 					"{projectRoot}/dist"
 				]
