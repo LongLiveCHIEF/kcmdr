@@ -28,6 +28,7 @@ import { PrinterAxis } from '@/zods/motion';
 import { parseBoardPinConfig } from '@/server/helpers/metadata';
 import { getLastPrinterSettings } from '@/server/helpers/printer-settings';
 import { queryPrinterState } from '@/server/helpers/klipper';
+import { withFirmwareLock } from '@/server/helpers/firmware-lock';
 
 const inputSchema = z.object({
 	boardPath: z.string().optional(),
@@ -213,6 +214,9 @@ const mcuMiddleware = middleware(async ({ ctx, next, meta, rawInput }) => {
 	});
 });
 const mcuProcedure = publicProcedure.use(mcuMiddleware);
+// Compiling and flashing share Klipper's build directory, so only one of them can run at a time.
+const compileProcedure = mcuProcedure.use(({ next }) => withFirmwareLock({ requireIdlePrinter: false }, () => next()));
+const flashProcedure = mcuProcedure.use(({ next }) => withFirmwareLock({ requireIdlePrinter: true }, () => next()));
 export const mcuRouter = router({
 	boards: mcuProcedure
 		.input(
@@ -317,7 +321,7 @@ export const mcuRouter = router({
 			const versionRegEx = /Version:\s(v\d+\.\d+\.\d+-\d+-\w+)/;
 			return version.stdout.match(versionRegEx)?.[1];
 		}),
-	compile: mcuProcedure
+	compile: compileProcedure
 		.input(
 			z.object({
 				boardPath: z.string(),
@@ -367,7 +371,7 @@ export const mcuRouter = router({
 				) ?? null
 			);
 		}),
-	flashAllConnected: mcuProcedure
+	flashAllConnected: flashProcedure
 		.meta({
 			boardRequired: false,
 			includeHost: true,
@@ -450,7 +454,7 @@ export const mcuRouter = router({
 			});
 			return { report, flashResults };
 		}),
-	flashViaPath: mcuProcedure
+	flashViaPath: flashProcedure
 		.input(
 			z.object({
 				boardPath: z.string(),
@@ -526,7 +530,7 @@ export const mcuRouter = router({
 			}
 			return false;
 		}),
-	dfuFlash: mcuProcedure
+	dfuFlash: flashProcedure
 		.input(inputSchema)
 		.meta({
 			boardRequired: true,
