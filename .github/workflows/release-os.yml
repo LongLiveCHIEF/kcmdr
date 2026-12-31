@@ -69,7 +69,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.inputs.version }}
-          name: RatOS ${{ github.event.inputs.version }}
+          # Must equal the tag: older Moonraker versions read the available version from the name.
+          name: ${{ github.event.inputs.version }}
           body: ${{ steps.changelog.outputs.content }}
           draft: true
           prerelease: false
