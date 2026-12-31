@@ -15,6 +15,7 @@ import { MenuBarProvider, TopMenu, useMenuBarProvider } from '@/app/topmenu';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { NoSSR } from '@/components/common/no-ssr';
+import { SystemStatusBanner } from '@/components/system-status-banner';
 
 // Create a client
 const queryClient = new QueryClient();
@@ -41,6 +42,7 @@ function Template({ children }: { children: React.ReactNode }) {
 							<div className="relative flex min-h-full">
 								<div className="ml-0 min-h-full flex-1 pt-14 transition-all lg:ml-72">
 									<HeroPattern />
+									<SystemStatusBanner />
 									{/* page content */}
 									{children}
 								</div>

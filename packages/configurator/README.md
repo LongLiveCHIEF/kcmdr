@@ -94,6 +94,8 @@ The configurator doesn't manage the user, hostname or network. Those are set wit
 
 Moonraker updates the configurator through the `type: zip` entry for `ratos-configurator` in `configuration/moonraker.conf`. It replaces `~/ratos-configurator` with the newest release's `ratos-configurator.zip` and restarts the service; nothing else runs on the printer. Kalico, Moonraker, Mainsail and the rest are updated by their own Moonraker entries. `configuration/scripts/ratos-update.sh` is no longer run automatically (`ratos doctor` still runs it).
 
+The configurator's System Status page compares the installed configurator, Kalico, Moonraker and board firmware with what the release expects, and a banner on the other pages links to it when something needs an update. Kalico's and Moonraker's versions are the `pinned_commit`s in `configuration/moonraker.conf`, which the image installs too. Moonraker only moves forward to a pin, so a new pin must descend from the previous one.
+
 Per-printer settings live in `~/printer_data/systemd/ratos-configurator.env`, next to `klipper.env` and `moonraker.env`. The service loads it as its `EnvironmentFile`, and the server and `ratos` CLI read it through `RATOS_ENV_FILE`, so its values override the defaults in the package's `.env`. MainsailOS rewrites it, along with the RatOS service, sudoers entries and links, when the user is renamed in Raspberry Pi Imager.
 
 ## Help and support

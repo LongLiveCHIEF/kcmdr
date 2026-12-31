@@ -1,7 +1,7 @@
 // src/server/router/index.ts
 import { statSync } from 'fs';
 
-import { mcuRouter } from '@/server/routers/mcu';
+import { getBoards, mcuRouter } from '@/server/routers/mcu';
 import { promisify } from 'util';
 import { exec } from 'child_process';
 import { klippyExtensionsRouter } from '@/server/routers/klippy-extensions';
@@ -16,6 +16,8 @@ import { analysisRouter } from '@/server/routers/analysis';
 import { updateLogsRouter } from '@/server/routers/update-logs';
 import { getDebugZipFiles } from '@/pages/api/debug-zip';
 import { getInstalledConfiguratorVersion } from '@/server/helpers/version';
+import { getSystemStatus } from '@/server/helpers/system-status';
+import { serverSchema } from '@/env/schema.mjs';
 
 export const appRouter = router({
 	clientLog: publicProcedure
@@ -38,6 +40,9 @@ export const appRouter = router({
 		}),
 	version: publicProcedure.query(async () => {
 		return await getInstalledConfiguratorVersion(process.env.RATOS_CONFIGURATION_PATH);
+	}),
+	systemStatus: publicProcedure.query(async () => {
+		return await getSystemStatus(serverSchema.parse(process.env), await getBoards());
 	}),
 	klipperVersion: publicProcedure.query(async () => {
 		return (await promisify(exec)('git describe --tags --always', { cwd: process.env.KLIPPER_DIR }).then(({ stdout }) =>
