@@ -42,7 +42,12 @@ interface DiffModalProps {
 	setIsOpen: (open: boolean) => void;
 }
 
-const Tokenizer = new Worker(new URL('@/app/_worker/tokenizer', import.meta.url));
+// Workers don't exist while the page is rendered on the server. useTokenizeWorker only uses the worker in
+// an effect, and effects don't run there.
+const Tokenizer =
+	typeof Worker === 'undefined'
+		? (null as unknown as Worker)
+		: new Worker(new URL('@/app/_worker/tokenizer', import.meta.url));
 
 const TwoColumns = (props: { className?: string }) => {
 	return (
