@@ -20,6 +20,20 @@ source /files/00-config
 REPO="https://github.com/Arksine/moonraker.git"
 DEPS="git"
 
+# Install the commit that the configurator release pins for Moonraker's update manager, so every
+# image with the same configurator release has the same Moonraker (50-kalico does this for Kalico).
+CONFIGURATOR_RELEASE="/files/ratos/ratos-configurator.tar.gz"
+PINNED_COMMIT=$(tar -xzOf "${CONFIGURATOR_RELEASE}" ./packages/configurator/configuration/moonraker.conf | awk '
+    /^\[update_manager moonraker\]/ { in_section = 1; next }
+    /^\[/ { in_section = 0 }
+    in_section && /^pinned_commit:/ && !found { print $2; found = 1 }
+')
+
+if [ -z "${PINNED_COMMIT}" ]; then
+    echo "Could not read Moonraker's pinned commit from ${CONFIGURATOR_RELEASE}" >&2
+    exit 1
+fi
+
 ########################################
 # Install dependencies                 #
 ########################################
@@ -38,6 +52,9 @@ pushd "/home/${BASE_USER}" &> /dev/null || exit 1
 
 echo "Cloning Repository"
 sudo -u "${BASE_USER}" git clone ${REPO} moonraker
+# Stay on the default branch: Moonraker's update manager rejects a detached HEAD.
+echo "Using Moonraker commit ${PINNED_COMMIT}"
+sudo -u "${BASE_USER}" git -C moonraker reset --hard "${PINNED_COMMIT}"
 
 ########################################
 # Create printer_data directories      #

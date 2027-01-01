@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { getLogger } from '@/server/helpers/logger';
+import { withFirmwareLock } from '@/server/helpers/firmware-lock';
 
 import {
 	getHardwareTypeKeyFromJsonMetaDirectory,
@@ -1211,16 +1212,18 @@ export const printerRouter = router({
 			klipperRestart({ servicesToRestart });
 			return configResult;
 		}),
-	flashBeacon: publicProcedure.mutation(async () => {
-		const environment = serverSchema.parse(process.env);
-		const res = await runSudoScript(
-			path.relative(getScriptRoot(), path.join(environment.RATOS_CONFIGURATION_PATH, 'scripts', 'beacon-update.sh')),
-		);
-		if (res.stderr) {
-			throw new Error(res.stderr);
-		}
-		return res.stdout;
-	}),
+	flashBeacon: publicProcedure
+		.use(({ next }) => withFirmwareLock({ requireIdlePrinter: true }, () => next()))
+		.mutation(async () => {
+			const environment = serverSchema.parse(process.env);
+			const res = await runSudoScript(
+				path.relative(getScriptRoot(), path.join(environment.RATOS_CONFIGURATION_PATH, 'scripts', 'beacon-update.sh')),
+			);
+			if (res.stderr) {
+				throw new Error(res.stderr);
+			}
+			return res.stdout;
+		}),
 });
 
 export type PrinterRouterLike = RouterLike<typeof printerRouter>;
