@@ -6,7 +6,7 @@ sidebar_label: Octopus Pro h723
 
 :::danger V1.0 of this board can be dangerous, version 1.1 is fine.
 When the V1.0 version of this board boots into DFU mode (which happens during firmware updates), the heater pins on HE0 and HE2 will be set to high, meaning your hotend will heat up for the duration of the firmware update process.
-For this reason automatic firmware updates is disabled by default for the Octopus Pro H723 v1.0 boards in RatOS. You'll have to flash it through the [RatOS Configurator](http://RatOS.local/configure?step=2) when needed, 
+For this reason automatic firmware updates is disabled by default for the Octopus Pro H723 v1.0 boards in RatOS. You'll have to flash it through the [RatOS Configurator](http://RatOS.local/ratos/wizard?step=2) when needed, 
 and monitor it closely, preferably disconnect the heater from the board. The V1.1 version updates automatically as it does not have this problem. 
 See the [Octopus Pro readme](<https://github.com/bigtreetech/BIGTREETECH-OCTOPUS-Pro?tab=readme-ov-file#octopus-pro-v11>)
 :::
@@ -38,7 +38,7 @@ If you wanted to use 48V for example, you would connect your 48V psu to the moto
 Make sure your board is connected to the Pi **via the provided USB-C cable** (USB-C on the Octopus, USB-A on the Pi).
 :::
 
-Follow the steps in the RatOS Configurator at [http://RatOS.local/configure?step=1](http://RatOS.local/configure?step=1).
+Follow the steps in the RatOS Configurator at [http://RatOS.local/ratos/wizard?step=1](http://RatOS.local/ratos/wizard?step=1).
 
 ## I updated klipper and now i get an error!
 
@@ -46,4 +46,4 @@ When you update klipper you might see an error that looks like this:
 
 ![Firmware version mismatch between host and guest](/img/firmware_version_mismatch.png)
 
-This is because klipper made changes to a part of the MCU firmware that we use, and something went wrong while automatically flashing your board. Klipper is telling us that the version of klipper running on the Pi is newer than the version running on the MCU. To fix this, we have to flash the board with a new version of the firmware, Follow the steps in the RatOS Configurator at [http://RatOS.local/configure?step=1](http://RatOS.local/configure?step=1).
+This is because klipper made changes to a part of the MCU firmware that we use, and something went wrong while automatically flashing your board. Klipper is telling us that the version of klipper running on the Pi is newer than the version running on the MCU. To fix this, we have to flash the board with a new version of the firmware, Follow the steps in the RatOS Configurator at [http://RatOS.local/ratos/wizard?step=1](http://RatOS.local/ratos/wizard?step=1).

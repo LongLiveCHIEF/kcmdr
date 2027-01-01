@@ -168,7 +168,7 @@ sudo -u "${BASE_USER}" -H env RATOS_ENV_FILE="${ENV_FILE}" NODE_ENV=production N
 SERVER_PID=$!
 
 # Next.js runs the configurator's startup (extension registration and linking) before it answers.
-if ! timeout 300 bash -c 'until curl -s -o /dev/null "http://localhost:3000/configure"; do sleep 2; done'; then
+if ! timeout 300 bash -c 'until curl -s -o /dev/null "http://localhost:3000/ratos"; do sleep 2; done'; then
     echo "The RatOS configurator did not start:" >&2
     cat "${SERVER_LOG}" >&2
     exit 1

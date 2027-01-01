@@ -287,7 +287,7 @@ export const frontend = (program: Command) => {
 							errors={errors}
 							status="Fluidd installation failed."
 							statusColor="red"
-							stepText={`Fluidd installation failed, previous mainsail configuration has been restored. For debugging, download the debug zip at http://${hostname}.local/configure/api/debug-zip`}
+							stepText={`Fluidd installation failed, previous mainsail configuration has been restored. For debugging, download the debug zip at http://${hostname}.local/ratos/api/debug-zip`}
 							stepTextColor="white"
 							stepTextBeforeSteps={true}
 						/>,
@@ -544,7 +544,7 @@ export const frontend = (program: Command) => {
 						status="Restoring mainsail failed."
 						statusColor="red"
 						stepTextBeforeSteps={true}
-						stepText={`Restoring mainsail failed, previous fluidd configuration has been restored. For debugging, download the debug zip at http://${hostname}.local/configure/api/debug-zip`}
+						stepText={`Restoring mainsail failed, previous fluidd configuration has been restored. For debugging, download the debug zip at http://${hostname}.local/ratos/api/debug-zip`}
 						stepTextColor="white"
 					/>,
 				);

@@ -35,7 +35,7 @@ If you wanted to use 48V for example, you would connect your 48V psu to the moto
 Make sure your board is connected to the Pi **via the provided USB-C cable** (USB-C on the Octopus, USB-A on the Pi).
 :::
 
-Follow the steps in the RatOS Configurator at [http://RatOS.local/configure?step=1](http://RatOS.local/configure?step=1).
+Follow the steps in the RatOS Configurator at [http://RatOS.local/ratos/wizard?step=1](http://RatOS.local/ratos/wizard?step=1).
 
 ## I updated klipper and now i get an error!
 
@@ -43,4 +43,4 @@ When you update klipper you might see an error that looks like this:
 
 ![Firmware version mismatch between host and guest](/img/firmware_version_mismatch.png)
 
-This is because klipper made changes to a part of the MCU firmware that we use, and the Octopus Pro 429 cannot be flashed automatically over USB. Klipper is telling us that the version of klipper running on the Pi is newer than the version running on the MCU. To fix this, we have to flash the board with a new version of the firmware, Follow the steps in the RatOS Configurator at [http://RatOS.local/configure?step=1](http://RatOS.local/configure?step=1).
+This is because klipper made changes to a part of the MCU firmware that we use, and the Octopus Pro 429 cannot be flashed automatically over USB. Klipper is telling us that the version of klipper running on the Pi is newer than the version running on the MCU. To fix this, we have to flash the board with a new version of the firmware, Follow the steps in the RatOS Configurator at [http://RatOS.local/ratos/wizard?step=1](http://RatOS.local/ratos/wizard?step=1).

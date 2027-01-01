@@ -33,7 +33,7 @@ const result = await runUpdater(
 	{
 		environment,
 		moonrakerUrl: process.env.RATOS_MOONRAKER_URL ?? 'http://127.0.0.1:7125',
-		configuratorUrl: process.env.RATOS_CONFIGURATOR_URL ?? 'http://127.0.0.1:3000/configure',
+		configuratorUrl: process.env.RATOS_CONFIGURATOR_URL ?? 'http://127.0.0.1:3000/ratos',
 		pollMs: 2000,
 		waitMs: 3 * 60 * 1000,
 	},

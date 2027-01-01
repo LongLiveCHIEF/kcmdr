@@ -36,7 +36,7 @@ Spider while leaving the Pi running.
 
 ## Firmware installation
 
-Follow the steps in the RatOS Configurator at [http://RatOS.local/configure?step=1](http://RatOS.local/configure?step=1).
+Follow the steps in the RatOS Configurator at [http://RatOS.local/ratos/wizard?step=1](http://RatOS.local/ratos/wizard?step=1).
 
 ## Setup
 

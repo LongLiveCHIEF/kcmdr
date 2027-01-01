@@ -139,8 +139,8 @@ export const MCUPreparation: React.FC<StepScreenProps & ExtraProps> = (props) =>
 				}
 
 				const boardImgUri = b.boardImageFileName
-					? '/configure/api/mcu-image?boardId=' + encodeURIComponent(b.id)
-					: '/configure/img/missing-board-img.webp';
+					? '/ratos/api/mcu-image?boardId=' + encodeURIComponent(b.id)
+					: '/ratos/img/missing-board-img.webp';
 				return {
 					id: b.id,
 					board: b,

@@ -41,7 +41,7 @@ export const SidebarNav = () => {
 					<div className="text-xs font-semibold leading-6 text-zinc-400">External Links</div>
 					<ul role="list" className="-mx-2 mt-2 space-y-1">
 						<Modal
-							onClick={() => (window.location.href = '/configure/api/debug-zip')}
+							onClick={() => (window.location.href = '/ratos/api/debug-zip')}
 							title="This archive may contain sensitive information"
 							wide={true}
 							body="Please inspect the contents of the zip before posting it publically. Make sure you use Moonraker Secrets if configuring moonraker for third party services."

@@ -67,7 +67,7 @@ export const PrinterSelection: React.FC<StepScreenProps> = (props) => {
 						right: (
 							<div className="relative">
 								<Image
-									src={'/configure/api/printer-image?' + printerImgUri}
+									src={'/ratos/api/printer-image?' + printerImgUri}
 									className="aspect-auto rounded-lg object-contain object-right"
 									width={100}
 									height={100}
@@ -98,7 +98,7 @@ export const PrinterSelection: React.FC<StepScreenProps> = (props) => {
 						right: (
 							<div className="relative">
 								<Image
-									src={'/configure/api/printer-image?' + printerImgUri}
+									src={'/ratos/api/printer-image?' + printerImgUri}
 									className="aspect-auto rounded-lg object-contain object-right"
 									width={100}
 									height={100}

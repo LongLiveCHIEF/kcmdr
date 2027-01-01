@@ -50,4 +50,5 @@ install_beacon
 install_dependencies
 ensure_sudo_command_whitelisting
 install_updater_service
+install_nginx_route
 # The configurator registers and links the Klipper extensions when it starts.

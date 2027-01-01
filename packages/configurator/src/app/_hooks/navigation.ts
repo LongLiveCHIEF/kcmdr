@@ -5,7 +5,7 @@ import type { Route } from 'next';
 import { AreaChart, History, LucideProps, Move3D, Video, Wand, Wand2, FileText, HeartPulse } from 'lucide-react';
 
 export const useLocalPathname = () => {
-	const pathname = (usePathname() ?? '/').replace('/configure', '') as Route;
+	const pathname = (usePathname() ?? '/').replace('/ratos', '') as Route;
 	return pathname;
 };
 

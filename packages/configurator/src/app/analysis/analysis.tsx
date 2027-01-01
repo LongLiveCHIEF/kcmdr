@@ -47,7 +47,7 @@ import { KlipperAccelSensorName } from '@/zods/hardware';
 import { getHost } from '@/helpers/util';
 
 SciChartSurface.configure({
-	wasmUrl: '/configure/scichart2d.wasm',
+	wasmUrl: '/ratos/scichart2d.wasm',
 });
 
 const TARGET_OSC_TIME = 500;

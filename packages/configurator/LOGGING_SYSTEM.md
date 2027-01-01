@@ -117,7 +117,7 @@ ratos logs rotate  # Force log rotation
 
 ### 3. Web UI Integration
 
-The web interface provides a comprehensive log viewer accessible at `/configure/update-logs`.
+The web interface provides a comprehensive log viewer accessible at `/ratos/update-logs`.
 
 #### Features
 - **Log Summary Dashboard**: Overview of recent update attempts

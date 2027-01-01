@@ -13,12 +13,12 @@ export type {
 export function getBaseUrl() {
 	if (typeof window !== 'undefined')
 		// browser should use relative path
-		return '/configure';
+		return '/ratos';
 	if (process.env.RENDER_INTERNAL_HOSTNAME)
 		// reference for render.com
-		return `http://${process.env.RENDER_INTERNAL_HOSTNAME}:${process.env.PORT}/configure`;
+		return `http://${process.env.RENDER_INTERNAL_HOSTNAME}:${process.env.PORT}/ratos`;
 	// assume localhost
-	return `http://127.0.0.1:${process.env.PORT ?? 3000}/configure`;
+	return `http://127.0.0.1:${process.env.PORT ?? 3000}/ratos`;
 }
 export const trpc = createTRPCNext<AppRouter>({
 	config() {
