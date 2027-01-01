@@ -15,7 +15,7 @@ source /files/00-config
 
 if_group_exists_run() {
     group=$1
-    if grep -q "${group}" /etc/group; then
+    if getent group "${group}" > /dev/null; then
         "${@:2}"
     fi
 }

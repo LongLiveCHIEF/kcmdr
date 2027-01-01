@@ -256,6 +256,27 @@ jobs:
         working-directory: ./scripts
         run: ls -la
 
+      # Some GitHub ARM runners can't run 32-bit programs, which fails the 32-bit image with
+      # "Exec format error". Only those runners emulate them, because emulation is slow.
+      - name: "🔎 Check for 32-bit ARM support"
+        id: arm32
+        if: matrix.env.ARCH == 'armv7l'
+        run: |
+          lscpu
+          if setarch linux32 true; then
+            echo "This runner can run 32-bit ARM programs."
+            echo "native=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::This runner can't run 32-bit ARM programs, so they are emulated with QEMU."
+            echo "native=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: "🧩 Set up QEMU for 32-bit ARM"
+        if: steps.arm32.outputs.native == 'false'
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm
+
       - name: "🏗 Run CustoPiZer"
         uses: OctoPrint/CustoPiZer@main
         with:
