@@ -69,12 +69,13 @@ export const Redirecter: React.FC<RedirecterProps> = (props) => {
 	const isRouteActive = useIsRouteActive();
 
 	// Compute the redirect condition at render time but perform navigation from within an effect.
-	const shouldRedirect = !props.hasLastPrinterSettings && !isRouteActive('/wizard');
+	// Without a configured machine, only System Status (which links to the wizard) and the wizard are useful.
+	const shouldRedirect = !props.hasLastPrinterSettings && !isRouteActive('/wizard') && !isRouteActive('/system-status');
 
 	useEffect(() => {
 		if (shouldRedirect) {
 			// Router navigation updates state; schedule it after render to avoid React warnings.
-			router.replace('/wizard');
+			router.replace('/system-status');
 		}
 	}, [shouldRedirect, router]);
 

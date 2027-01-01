@@ -33,7 +33,9 @@ Install dependencies from the workspace root:
 pnpm install
 ```
 
-Generate `packages/configurator/.env.local` and a local `printer_data` layout under `<workspace>/dev`:
+That is all the development server needs: by default it runs against a mock printer that only exists in a temporary folder while the server runs (see [Developing](#developing)).
+
+To develop against a real printer or to run the tests, generate `packages/configurator/.env.local` and a local `printer_data` layout under `<workspace>/dev`:
 
 ```bash
 packages/configurator/scripts/setup-local-dev.sh <klipper-host>.local
@@ -58,7 +60,9 @@ sudo ln -s "$PWD/packages/cli/bin/ratos" "/usr/local/bin/ratos"
 
 Run tasks with nx from the workspace root:
 
-* `pnpm nx run ratos-configurator:dev` to run the development server
+* `pnpm nx run ratos-configurator:dev` to run the development server with a mock printer: configured, with boards attached and updates available. Updating and flashing are simulated.
+* `pnpm nx run ratos-configurator:dev:blank` to run it with a printer that has not been set up yet and has no boards
+* `pnpm nx run ratos-configurator:dev:printer` to run it with the Moonraker and folders from your `.env.local`
 * `pnpm nx run-many -t test -p ratos-configurator ratos-cli` to run the tests
 * `pnpm nx run-many -t typecheck -p ratos-configurator ratos-cli` to run typechecking
 * `pnpm nx run-many -t lint -p ratos-configurator ratos-cli` to run linting

@@ -129,7 +129,7 @@ else
 fi
 echo ""
 echo "Local dev setup finished."
-echo "To start the dev server run (from $WORKSPACE_DIR): pnpm nx run ratos-configurator:dev"
+echo "To start the dev server run (from $WORKSPACE_DIR): pnpm nx run ratos-configurator:dev:printer"
 echo ""
 echo "NOTE: The host name must be resolvable from the client browser. This is typically a printer"
 echo "running Klipper which will provide Moonraker database access for the client to store state in."

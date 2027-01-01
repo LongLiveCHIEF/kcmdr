@@ -616,6 +616,9 @@ importers:
       vitest:
         specifier: ^1.6.0
         version: 1.6.0(@types/node@18.19.4)(@vitest/ui@1.6.0)(jsdom@20.0.3)(terser@5.29.1)
+      ws:
+        specifier: 8.18.0
+        version: 8.18.0
 
   packages/site:
     dependencies:

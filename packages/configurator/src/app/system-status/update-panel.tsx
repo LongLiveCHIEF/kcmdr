@@ -59,7 +59,7 @@ const Step: React.FC<{ step: UpdaterStep }> = ({ step }) => {
 };
 
 /** Whether the updater has something to do. */
-const isUpdateNeeded = (status: SystemStatus) =>
+export const isUpdateNeeded = (status: SystemStatus) =>
 	[status.configurator, status.kalico, status.moonraker].some((c) => c.state === 'outdated') ||
 	(status.boards?.some((b) => b.state === 'outdated' && b.canAutoFlash) ?? false);
 

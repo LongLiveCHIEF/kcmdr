@@ -8,7 +8,7 @@ import { ErrorMessage } from '@/components/common/error-message';
 import { Spinner } from '@/components/common/spinner';
 import type { ComponentState, ComponentStatus } from '@/server/helpers/component-status';
 import type { BoardFirmwareStatus } from '@/server/helpers/system-status';
-import { UpdatePanel } from '@/app/system-status/update-panel';
+import { isUpdateNeeded, UpdatePanel } from '@/app/system-status/update-panel';
 import { trpc } from '@/utils/trpc';
 
 const REFETCH_INTERVAL_MS = 60 * 1000;
@@ -94,6 +94,29 @@ const Section: React.FC<React.PropsWithChildren<{ title: string }>> = ({ title, 
 	</section>
 );
 
+/** Leads to the setup wizard, as long as no machine has been configured. */
+const ConfigureMachine: React.FC<{ isUpdateNeeded: boolean }> = (props) => {
+	const isConfigured = trpc.isMachineConfigured.useQuery(undefined, { trpc: { context: { skipBatch: true } } });
+	if (isConfigured.data !== false) {
+		return null;
+	}
+	return (
+		<Card className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+			<div className="min-w-0 flex-1">
+				<h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">No machine configured</h2>
+				<p className="text-sm text-muted-foreground">
+					{props.isUpdateNeeded
+						? 'Install the update below first, then set up your machine.'
+						: 'Set up your machine to start using RatOS.'}
+				</p>
+			</div>
+			<Button variant="primary" href="/wizard">
+				Configure New Machine
+			</Button>
+		</Card>
+	);
+};
+
 export default function SystemStatusPage() {
 	const status = trpc.systemStatus.useQuery(undefined, { refetchInterval: REFETCH_INTERVAL_MS });
 	const data = status.data;
@@ -108,6 +131,7 @@ export default function SystemStatusPage() {
 					<RefreshCw className="h-4 w-4" /> Refresh
 				</Button>
 			</header>
+			<ConfigureMachine isUpdateNeeded={data != null && isUpdateNeeded(data)} />
 			<UpdatePanel status={data} onFinished={() => status.refetch()} />
 			{status.isError && <ErrorMessage>{status.error.message}</ErrorMessage>}
 			{status.isLoading && <Spinner />}

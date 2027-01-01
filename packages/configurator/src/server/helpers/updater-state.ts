@@ -5,7 +5,8 @@ import { UpdaterState } from '@/zods/updater';
 
 // The updater bundles this module and runs outside the configurator, so don't use the server's logger here.
 
-const SERVICE_FILE = '/etc/systemd/system/ratos-updater.service';
+/** The development server points this at a file that exists, because it has no systemd service. */
+const getServiceFile = () => process.env.RATOS_UPDATER_SERVICE_FILE ?? '/etc/systemd/system/ratos-updater.service';
 const INTERRUPTED_AFTER_MS = 60 * 1000;
 
 export const getUpdaterStatePath = (dataDir: string) => path.join(dataDir, 'updater-state.json');
@@ -27,7 +28,7 @@ export const getUpdaterStatus = async (dataDir: string) => {
 	const state = await readUpdaterState(dataDir);
 	return {
 		/** False on printers set up before the updater existed, until `ratos doctor` installs it. */
-		installed: existsSync(SERVICE_FILE),
+		installed: existsSync(getServiceFile()),
 		state,
 		interrupted: state != null && isInterrupted(state),
 	};
