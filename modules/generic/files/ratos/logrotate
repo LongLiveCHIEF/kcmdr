@@ -9,8 +9,8 @@
 
 
 # The configurator's own log, and the service's console output (StandardOutput in
-# ratos-configurator.service). Both are appended to, so copytruncate is safe.
-/home/@BASE_USER@/printer_data/logs/ratos-configurator.log /var/log/ratos-configurator.log {
+# ratos-configurator.service), and the updater's output. All are appended to, so copytruncate is safe.
+/home/@BASE_USER@/printer_data/logs/ratos-configurator.log /var/log/ratos-configurator.log /var/log/ratos-updater.log {
     rotate 3
     missingok
     notifempty

@@ -126,6 +126,7 @@ ensure_service_permission()
         "crowsnest"
         "octoeverywhere"
         "ratos-configurator"
+        "ratos-updater"
     )
     
     # Create file if it doesn't exist
@@ -161,6 +162,25 @@ ensure_service_permission()
     else
         echo "All required service permissions already present"
     fi
+}
+
+# Installs the service behind "Update RatOS" on the System Status page. Moonraker starts it on request.
+install_updater_service()
+{
+	report_status "Installing the RatOS updater service..."
+	local unit_dir="${SCRIPT_DIR}/../systemd" user_home
+	user_home="$(dirname "${RATOS_PRINTER_DATA_DIR}")"
+
+	sed -e "s|@USER@|${RATOS_USERNAME}|g" -e "s|@HOME@|${user_home}|g" "${unit_dir}/ratos-updater.service" \
+		| $SUDO tee /etc/systemd/system/ratos-updater.service > /dev/null || return 1
+	$SUDO mkdir -p /etc/systemd/system/ratos-configurator.service.d || return 1
+	$SUDO install -m 0644 "${unit_dir}/ratos-configurator-updater.conf" \
+		/etc/systemd/system/ratos-configurator.service.d/updater.conf || return 1
+	# There is no running systemd while the image is built
+	if [ -d /run/systemd/system ]; then
+		$SUDO systemctl daemon-reload || return 1
+	fi
+	echo "RatOS updater service installed!"
 }
 
 patch_klipperscreen_service_restarts()

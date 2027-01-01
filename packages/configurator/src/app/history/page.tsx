@@ -1,11 +1,10 @@
-// `app/page.tsx` is the UI for the `/` URL
 'use client';
 
 import { twMerge } from 'tailwind-merge';
 import { Badge } from '@/components/common/badge';
 import { useMainsailQuery } from '@/hooks/useMainsail';
 import { trpc } from '@/utils/trpc';
-import { HistoryTable } from '@/app/historyTable';
+import { HistoryTable } from '@/app/history/history-table';
 import { useMoonrakerQuery, usePrinterObjectQuery } from '@/moonraker/hooks';
 import { useMemo } from 'react';
 import { Duration, DurationLikeObject } from 'luxon';

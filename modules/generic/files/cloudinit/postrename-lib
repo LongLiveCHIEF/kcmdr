@@ -190,6 +190,10 @@ fix_ratos() {
         sed -i -e "s|^@BASE_USER@ |${DEFAULT_USER} |" -e "s|/home/@BASE_USER@/|${home}/|g" "${f}"
     done
 
+    # The updater's unit. It isn't in SERVICES, because start_services would start an update.
+    f="${SYSTEMD_DIR}/ratos-updater.service"
+    [[ -f "${f}" ]] && sed -i -e "s|^User=@BASE_USER@$|User=${DEFAULT_USER}|" -e "s|/home/@BASE_USER@/|${home}/|g" "${f}"
+
     # RatOS environment used by the configuration's scripts (RATOS_USERNAME, paths)
     for f in /usr/local/etc/.ratos.env "${home}/.ratos.env.system" "${home}/.ratos.env"; do
         [[ -f "${f}" ]] || continue

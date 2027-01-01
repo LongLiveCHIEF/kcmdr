@@ -144,6 +144,9 @@ export type PrinterObjectsMoonrakerQueryParams = { [K in PrinterObjectKeys]: key
 export type MoonrakerMutations = {
 	machine: {
 		shutdown: MoonrakerMethod<void, void>;
+		services: {
+			start: MoonrakerMethod<'ok', { service: string }>;
+		};
 	};
 	server: {
 		database: {

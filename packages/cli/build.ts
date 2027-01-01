@@ -74,6 +74,8 @@ await fs.promises.rm(outdir, { recursive: true, force: true });
 await esbuild.build({
 	entryPoints: {
 		ratos: 'src/ratos.tsx',
+		// Run by ratos-updater.service, which copies only updater.mjs out of the release.
+		updater: 'src/updater.ts',
 	},
 	bundle: true,
 	// Everything is bundled (including zx) so the released CLI runs without node_modules.

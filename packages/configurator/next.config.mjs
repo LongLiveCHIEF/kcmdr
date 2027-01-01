@@ -22,6 +22,10 @@ export default defineNextConfig({
 		// Will be available on both server and client
 		basePath: '/configure',	
 	},
+	redirects: async () => {
+		// The configurator opens on the System Status page.
+		return [{ source: '/', destination: '/system-status', permanent: false }];
+	},
 	headers: async () => {
 		return [
 			{

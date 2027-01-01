@@ -49,4 +49,5 @@ install_beacon
 # No git hooks: Kalico, Moonraker and Beacon are updated by Moonraker's update manager.
 install_dependencies
 ensure_sudo_command_whitelisting
+install_updater_service
 # The configurator registers and links the Klipper extensions when it starts.

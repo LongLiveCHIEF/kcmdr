@@ -106,7 +106,8 @@ export type PermittedServices =
 	| 'sonar'
 	| 'crowsnest'
 	| 'octoeverywhere'
-	| 'ratos-configurator';
+	| 'ratos-configurator'
+	| 'ratos-updater';
 
 /**
  * Restart a permitted service through Moonraker.

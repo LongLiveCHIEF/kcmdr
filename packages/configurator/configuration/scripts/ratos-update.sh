@@ -648,6 +648,7 @@ main() {
 	update_symlinks || exit_code=1
 	ensure_sudo_command_whitelisting || exit_code=1
 	ensure_service_permission || exit_code=1
+	install_updater_service || exit_code=1
 	ensure_nodejs || exit_code=1
 	ensure_raspi_config_cpu_governor_default || exit_code=1
 	ensure_cpufrequtils_cpu_governor_default || exit_code=1
