@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Stand-in for the mock printers: keeps the crontab in a file and never runs anything.
+file="$RATOS_DEV_HOST_DIR/crontab"
+if [ "${1:-}" = "-l" ]; then
+	if [ ! -f "$file" ]; then
+		echo "no crontab for mock user" >&2
+		exit 1
+	fi
+	cat "$file"
+else
+	cat > "$file"
+fi

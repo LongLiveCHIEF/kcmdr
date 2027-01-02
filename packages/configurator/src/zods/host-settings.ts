@@ -5,7 +5,7 @@ const singleLine = (schema: z.ZodString) =>
 	// eslint-disable-next-line no-control-regex
 	schema.regex(/^[^\u0000-\u001f\u007f]*$/, 'This contains characters that can not be used.');
 
-const CurrentPassword = singleLine(z.string().min(1, 'Enter your current password.').max(512));
+export const CurrentPassword = singleLine(z.string().min(1, 'Enter your current password.').max(512));
 
 export const Hostname = z
 	.string()

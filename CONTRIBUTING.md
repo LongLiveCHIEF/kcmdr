@@ -69,9 +69,9 @@ printer you want to run it against:
 | `pnpm nx run ratos-configurator:dev:blank` | Mock printer that has never been set up, with no boards | What new users see, and the setup wizard |
 | `pnpm nx run ratos-configurator:dev:printer` | The Moonraker and folders in your `.env.local` | Anything that needs a real or virtual printer |
 
-The first two need no setup. Updating, flashing, and network and login changes are simulated (the mock host's
-password is `raspberry`), and everything they save is deleted when you stop the server with `Ctrl+C`, so each
-start is a clean one.
+The first two need no setup. Updating, flashing, scheduled backups, and network and login changes are simulated
+(the mock host's password is `raspberry`), and everything they save is deleted when you stop the server with
+`Ctrl+C`, so each start is a clean one. Download a backup before you stop it if you want to restore it later.
 
 They bring their own Moonraker on port 7125. If that port is in use, for example by the virtual klipper printer,
 they stop with a message saying so.

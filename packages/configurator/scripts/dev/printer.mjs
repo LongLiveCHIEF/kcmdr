@@ -113,5 +113,16 @@ export const createPrinter = ({ blank }) => {
 			.map(([key, value]) => `${key}=${value}\n`)
 			.join(''),
 	);
-	return { root, hostDir: at('host'), env, envFile, blank, klipper, moonraker, pins, releaseInfo };
+	return {
+		root,
+		hostDir: at('host'),
+		databaseBackups: at('printer_data/backup/database'),
+		env,
+		envFile,
+		blank,
+		klipper,
+		moonraker,
+		pins,
+		releaseInfo,
+	};
 };

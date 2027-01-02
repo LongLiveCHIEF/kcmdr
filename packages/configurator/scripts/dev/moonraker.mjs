@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -13,10 +13,12 @@ export const MOONRAKER_HOST = `${HOST}:${PORT}`;
 
 const UPDATER = path.resolve(PACKAGE_DIR, '../cli/dist/updater.mjs');
 const EXIT_HANDOFF = 75;
+/** Starts every SQLite file, which the configurator checks. The rest of the mock's database is JSON. */
+const SQLITE_HEADER = 'SQLite format 3\0';
 
 /** Just enough of Moonraker's API for the configurator and the updater. Nothing is flashed. */
 export const startMoonraker = async ({ printer, env, configuratorUrl }) => {
-	const database = {};
+	let database = {};
 	const describe = () => git(printer.klipper, 'describe', '--tags', '--always', '--abbrev=8');
 	let firmware = describe();
 	let updaterRunning = false;
@@ -86,6 +88,17 @@ export const startMoonraker = async ({ printer, env, configuratorUrl }) => {
 				const values = database[params.namespace];
 				const value = params.key == null ? values : values?.[params.key];
 				return value === undefined ? null : { namespace: params.namespace, key: params.key, value };
+			}
+			case 'server/database/backup': {
+				const file = path.join(printer.databaseBackups, path.basename(params.filename));
+				mkdirSync(printer.databaseBackups, { recursive: true });
+				writeFileSync(file, `${SQLITE_HEADER}${JSON.stringify(database)}`);
+				return { backup_path: file };
+			}
+			case 'server/database/restore': {
+				const file = path.join(printer.databaseBackups, path.basename(params.filename));
+				database = JSON.parse(readFileSync(file, 'utf-8').slice(SQLITE_HEADER.length));
+				return { restored_tables: [], restored_namespaces: Object.keys(database) };
 			}
 			case 'machine/update/status':
 			case 'machine/update/refresh':

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { getAttentionItems } from '@/helpers/system-status';
+import { createBackup, isBackupRunning, readBackupSettings, type BackupContext } from '@/server/helpers/backups';
 import {
 	getConfiguratorStatus,
 	getRepoStatus,
@@ -12,7 +13,7 @@ import {
 import type { SystemStatus } from '@/server/helpers/system-status';
 import { getReleaseVersion } from '@/server/helpers/version';
 import type { UpdaterStep, UpdaterStepId } from '@/zods/updater';
-import { ConnectionError, HttpError, requestJson } from '@/cli/updater/http';
+import { ConnectionError, HttpError, requestJson } from '@/server/helpers/json-request';
 import { Progress } from '@/cli/updater/progress';
 
 const SECOND = 1000;
@@ -20,6 +21,7 @@ const MINUTE = 60 * SECOND;
 
 export interface UpdaterOptions {
 	environment: {
+		KLIPPER_CONFIG_PATH: string;
 		KLIPPER_DIR: string;
 		MOONRAKER_DIR: string;
 		RATOS_CONFIGURATION_PATH: string;
@@ -68,6 +70,7 @@ class Updater {
 
 	async run(): Promise<UpdaterResult> {
 		await this.step('check', () => this.check());
+		await this.step('backup', () => this.backUp());
 		await this.step('configurator', () => this.updateConfigurator());
 		if (this.progress.step('configurator').changed && !this.progress.resumed) {
 			return 'handoff';
@@ -206,7 +209,29 @@ class Updater {
 		if (busy) {
 			throw new Error('Moonraker is already installing an update. Wait for it to finish, then update again.');
 		}
+		if (await isBackupRunning(this.backupContext)) {
+			throw new Error('A backup is being made or restored. Wait for it to finish, then update again.');
+		}
 		return { status: 'done', message: null };
+	}
+
+	private get backupContext(): BackupContext {
+		const { environment, moonrakerUrl, pollMs, waitMs } = this.options;
+		return { environment, moonrakerUrl, pollMs, waitMs };
+	}
+
+	private async backUp(): Promise<StepResult> {
+		const { beforeUpdate } = await readBackupSettings(this.options.environment.RATOS_DATA_DIR);
+		if (!beforeUpdate) {
+			return { status: 'skipped', message: 'Backing up before updating is turned off.' };
+		}
+		try {
+			return { status: 'done', message: `Saved ${await createBackup(this.backupContext, 'update')}.` };
+		} catch (e) {
+			throw new Error(
+				`Could not make a backup, so nothing was updated. To update without one, turn off "Back up before updating". (${e instanceof Error ? e.message : e})`,
+			);
+		}
 	}
 
 	private async updateConfigurator(): Promise<StepResult> {
