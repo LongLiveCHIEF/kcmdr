@@ -8,6 +8,7 @@ import { ErrorMessage } from '@/components/common/error-message';
 import { Spinner } from '@/components/common/spinner';
 import type { ComponentState, ComponentStatus } from '@/server/helpers/component-status';
 import type { BoardFirmwareStatus } from '@/server/helpers/system-status';
+import { HostPanel } from '@/app/system-status/host-panel';
 import { isUpdateNeeded, UpdatePanel } from '@/app/system-status/update-panel';
 import { trpc } from '@/utils/trpc';
 
@@ -125,7 +126,7 @@ export default function SystemStatusPage() {
 			<header className="flex flex-wrap items-start justify-between gap-4">
 				<div>
 					<h1 className="text-xl font-medium text-zinc-900 dark:text-zinc-100">System Status</h1>
-					<p className="text-muted-foreground">Whether your printer&apos;s software and firmware match.</p>
+					<p className="text-muted-foreground">Your printer&apos;s software, firmware, network and login.</p>
 				</div>
 				<Button variant="outline" onClick={() => status.refetch()} disabled={status.isFetching} className="gap-2">
 					<RefreshCw className="h-4 w-4" /> Refresh
@@ -173,6 +174,7 @@ export default function SystemStatusPage() {
 					</Section>
 				</>
 			)}
+			<HostPanel />
 		</div>
 	);
 }

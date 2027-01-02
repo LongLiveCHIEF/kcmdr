@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Stand-in for the mock printers: a Wi-Fi adapter and the networks around it.
+if [[ "$*" != *"wifi list"* ]]; then
+	echo "wifi:connected"
+	exit
+fi
+connected=$(cat "$RATOS_DEV_HOST_DIR/wifi")
+while IFS='|' read -r signal security ssid; do
+	in_use=" "
+	[ "$ssid" = "$connected" ] && in_use="*"
+	echo "$in_use:$signal:$security:${ssid//:/\\:}"
+done <<- 'NETWORKS'
+	82|WPA2|Workshop
+	74|WPA2 WPA3|Home: upstairs
+	61|WPA3|Home WPA3
+	55||Guest
+	48|WPA2 802.1X|Office
+	20|WPA2|Out of range
+NETWORKS

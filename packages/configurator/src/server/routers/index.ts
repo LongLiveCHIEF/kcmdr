@@ -4,6 +4,7 @@ import { statSync } from 'fs';
 import { getBoards, mcuRouter } from '@/server/routers/mcu';
 import { promisify } from 'util';
 import { exec } from 'child_process';
+import { hostRouter } from '@/server/routers/host';
 import { klippyExtensionsRouter } from '@/server/routers/klippy-extensions';
 import { moonrakerExtensionsRouter } from '@/server/routers/moonraker-extensions';
 import { printerRouter } from '@/server/routers/printer';
@@ -98,6 +99,7 @@ export const appRouter = router({
 	debugFileList: publicProcedure.query(async () => {
 		return await getDebugZipFiles();
 	}),
+	host: hostRouter,
 	mcu: mcuRouter,
 	printer: printerRouter,
 	'klippy-extensions': klippyExtensionsRouter,
