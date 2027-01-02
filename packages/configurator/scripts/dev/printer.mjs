@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 export const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CONFIGURATION_DIR = path.join(PACKAGE_DIR, 'configuration');
 
+export const MOCK_PASSWORD = 'raspberry';
 export const LATEST_RELEASE = '3.0.0';
 const OUTDATED_RELEASE = '3.0.0-beta.1';
 
@@ -87,6 +88,12 @@ export const createPrinter = ({ blank }) => {
 		writeFileSync(at('printer_data/ratos/last-printer-settings.json'), JSON.stringify(getMockPrinterSettings()));
 	}
 
+	// Read and changed by the commands in scripts/dev/host.
+	mkdirSync(at('host'));
+	Object.entries({ hostname: 'ratos', password: MOCK_PASSWORD, wifi: 'Workshop' }).forEach(([name, value]) =>
+		writeFileSync(at('host', name), value),
+	);
+
 	const env = {
 		USER: userInfo().username,
 		NODE_ENV: 'development',
@@ -106,5 +113,5 @@ export const createPrinter = ({ blank }) => {
 			.map(([key, value]) => `${key}=${value}\n`)
 			.join(''),
 	);
-	return { root, env, envFile, blank, klipper, moonraker, pins, releaseInfo };
+	return { root, hostDir: at('host'), env, envFile, blank, klipper, moonraker, pins, releaseInfo };
 };

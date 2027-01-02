@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Stand-in for the mock printers.
+cat "$RATOS_DEV_HOST_DIR/hostname"

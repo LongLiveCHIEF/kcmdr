@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Stand-in for the mock printers: accepts the mock user's password.
+IFS= read -r password
+if [ "$password" != "$(cat "$RATOS_DEV_HOST_DIR/password")" ]; then
+	sleep 0.3
+	echo "su: Authentication failure" >&2
+	exit 1
+fi

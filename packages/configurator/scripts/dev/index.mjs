@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { createPrinter, PACKAGE_DIR } from './printer.mjs';
+import { createPrinter, MOCK_PASSWORD, PACKAGE_DIR } from './printer.mjs';
 import { MOONRAKER_HOST, startMoonraker } from './moonraker.mjs';
 
 const args = process.argv.slice(2);
@@ -41,6 +41,9 @@ const env = {
 	// The configurator and the updater let this file override .env and .env.local.
 	RATOS_ENV_FILE: printer.envFile,
 	RATOS_UPDATER_SERVICE_FILE: printer.envFile,
+	// Network and login settings change this stand-in, not the developer's computer.
+	RATOS_DEV_HOST_DIR: printer.hostDir,
+	PATH: `${path.join(PACKAGE_DIR, 'scripts/dev/host')}${path.delimiter}${process.env.PATH}`,
 	NEXT_PUBLIC_KLIPPER_HOSTNAME: MOONRAKER_HOST,
 };
 
@@ -72,4 +75,6 @@ const pretty = spawn(process.execPath, [binOf('pino-pretty'), '-c'], {
 });
 children.push(next, pretty);
 next.on('exit', (code) => stop(code ?? 0));
-console.log(`${blank ? 'Blank' : 'Mock'} printer: http://127.0.0.1:${port}/ratos (data in ${printer.root})`);
+console.log(
+	`${blank ? 'Blank' : 'Mock'} printer: http://127.0.0.1:${port}/ratos (host password: ${MOCK_PASSWORD}, data in ${printer.root})`,
+);

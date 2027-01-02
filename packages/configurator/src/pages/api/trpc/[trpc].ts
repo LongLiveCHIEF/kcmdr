@@ -24,7 +24,10 @@ export default trpcNext.createNextApiHandler({
 	onError: (ctx) => {
 		if (ctx.error.code === 'BAD_REQUEST' && ctx.error.cause instanceof ZodError) {
 			getLogger().error(`tRPC Validation Error on '${ctx.path}':\n${ctx.error.message}`);
-			getLogger().error(ctx.input, 'Input received:');
+			// The host settings contain passwords.
+			if (!ctx.path?.startsWith('host.')) {
+				getLogger().error(ctx.input, 'Input received:');
+			}
 		} else {
 			getLogger().error(ctx.error, `tRPC Error on '${ctx.path}'`);
 		}
