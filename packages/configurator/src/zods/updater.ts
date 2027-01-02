@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** In the order the updater runs them. */
-export const UpdaterStepId = z.enum(['check', 'configurator', 'kalico', 'moonraker', 'firmware', 'verify']);
+export const UpdaterStepId = z.enum(['check', 'backup', 'configurator', 'kalico', 'moonraker', 'firmware', 'verify']);
 export type UpdaterStepId = z.infer<typeof UpdaterStepId>;
 
 export const UpdaterStep = z.object({

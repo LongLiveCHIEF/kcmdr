@@ -24,7 +24,7 @@ export class WrongPasswordError extends Error {
  * developer's own computer, which must not be changed.
  */
 const getMockDir = () => process.env.RATOS_DEV_HOST_DIR;
-const assertHostCanBeChanged = () => {
+export const assertHostCanBeChanged = () => {
 	if (process.env.NODE_ENV !== 'production' && getMockDir() == null) {
 		throw new Error('The development server does not change the computer it runs on. Use a mock printer instead.');
 	}
@@ -71,17 +71,23 @@ const runAsRoot = async (password: string, action: 'hostname' | 'password' | 'wi
 };
 
 let queue: Promise<unknown> = Promise.resolve();
-/** Runs one change at a time, which also keeps passwords from being guessed in parallel. */
-const change = <T>(what: string, password: string, fn: () => Promise<T>): Promise<T> => {
-	const result = queue.then(async () => {
+/** Runs one thing at a time, which also keeps passwords from being guessed in parallel. */
+const enqueue = <T>(fn: () => Promise<T>): Promise<T> => {
+	const result = queue.then(fn);
+	queue = result.catch(() => {});
+	return result;
+};
+
+const change = <T>(what: string, password: string, fn: () => Promise<T>): Promise<T> =>
+	enqueue(async () => {
 		assertHostCanBeChanged();
 		await verifyPassword(password);
 		getLogger().info(`Changing the host's ${what}`);
 		return await fn();
 	});
-	queue = result.catch(() => {});
-	return result;
-};
+
+/** Throws a WrongPasswordError unless this is the password of the user the configurator runs as. */
+export const checkPassword = (password: string) => enqueue(() => verifyPassword(password));
 
 export const changeHostname = (password: string, hostname: string) =>
 	change('hostname', password, () => runAsRoot(password, 'hostname', `${hostname}\n`));

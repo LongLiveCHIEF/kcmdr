@@ -61,6 +61,7 @@ describe('updater', () => {
 		boards: ReturnType<typeof board>[] | null;
 		flashResults: unknown[];
 		installsReleases: boolean;
+		backupError: string | null;
 	};
 
 	const dataDir = () => options.environment.RATOS_DATA_DIR;
@@ -86,6 +87,9 @@ describe('updater', () => {
 		response.end(JSON.stringify({ error: { code: status, message } }));
 	};
 
+	const setBackupBeforeUpdate = (beforeUpdate: boolean) =>
+		writeFileSync(path.join(dataDir(), 'backup-settings.json'), JSON.stringify({ beforeUpdate }));
+
 	const versions = () => ({
 		busy: printer.busy,
 		version_info: {
@@ -101,6 +105,14 @@ describe('updater', () => {
 				return { klippy_state: printer.klippyState };
 			case '/printer/objects/query':
 				return { status: { print_stats: { state: printer.printState } } };
+			case '/server/database/backup': {
+				if (printer.backupError) {
+					return error(response, 500, printer.backupError);
+				}
+				const file = path.join(root, url.searchParams.get('filename')!);
+				writeFileSync(file, 'SQLite format 3\0');
+				return { backup_path: file };
+			}
 			case '/machine/update/status':
 				return versions();
 			case '/machine/update/refresh':
@@ -179,9 +191,11 @@ describe('updater', () => {
 			boards: [board('current')],
 			flashResults: [{ board: { name: 'Octopus', manufacturer: 'BTT' }, result: 'success', message: '' }],
 			installsReleases: true,
+			backupError: null,
 		};
 		options = {
 			environment: {
+				KLIPPER_CONFIG_PATH: path.join(root, 'config'),
 				KLIPPER_DIR: kalico.directory,
 				MOONRAKER_DIR: moonraker.directory,
 				RATOS_CONFIGURATION_PATH: configuration,
@@ -192,7 +206,9 @@ describe('updater', () => {
 			pollMs: 5,
 			waitMs: 1000,
 		};
+		mkdirSync(path.join(root, 'config'));
 		mkdirSync(dataDir());
+		setBackupBeforeUpdate(false);
 		writeFileSync(path.join(dataDir(), 'last-printer-settings.json'), '{}');
 	});
 
@@ -205,7 +221,7 @@ describe('updater', () => {
 	test('installs and flashes nothing when everything matches', async () => {
 		const { result, state } = await run();
 		expect(result).toBe('succeeded');
-		expect(state.steps.map((s) => s.status)).toEqual(['done', 'done', 'done', 'done', 'done', 'done']);
+		expect(state.steps.map((s) => s.status)).toEqual(['done', 'skipped', 'done', 'done', 'done', 'done', 'done']);
 		expect(state.steps.some((s) => s.changed)).toBe(false);
 		expect(calls).toEqual(['/machine/update/refresh?name=ratos-configurator']);
 	});
@@ -234,6 +250,26 @@ describe('updater', () => {
 			'/machine/update/moonraker',
 			'/api/trpc/mcu.flashAllConnected',
 		]);
+	});
+
+	test('makes one backup before it installs anything', async () => {
+		setBackupBeforeUpdate(true);
+		printer.available = '3.1.0';
+		const { steps } = await run();
+		expect(steps.backup).toMatchObject({ status: 'done', message: expect.stringContaining('-update.tar.gz') });
+		expect(calls[0]).toContain('/server/database/backup');
+		await run(); // continues after the handoff
+		expect(calls.filter((c) => c.includes('/backup'))).toHaveLength(1);
+	});
+
+	test('installs nothing when the backup fails', async () => {
+		setBackupBeforeUpdate(true);
+		printer.available = '3.1.0';
+		printer.backupError = 'disk full';
+		const { result, steps } = await run();
+		expect(result).toBe('failed');
+		expect(steps.backup).toMatchObject({ status: 'failed', message: expect.stringContaining('disk full') });
+		expect(calls.some((c) => c.includes('/machine/update'))).toBe(false);
 	});
 
 	test('restarts Moonraker when it still has the previous pin loaded', async () => {

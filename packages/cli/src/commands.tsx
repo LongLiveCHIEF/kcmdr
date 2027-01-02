@@ -18,6 +18,7 @@ import { getLogger } from '@/cli/logger';
 import { frontend } from '@/cli/commands/frontend';
 import { postprocessor } from '@/cli/commands/postprocessor';
 import { updateLogs } from '@/cli/commands/update-logs';
+import { backup } from '@/cli/commands/backup';
 
 export const program = new commander.Command()
 	.name('ratos')
@@ -488,6 +489,8 @@ log
 
 // Add update-logs as a subcommand of the log command
 updateLogs(log);
+
+backup(program);
 
 const doctor = program
 	.command('doctor')

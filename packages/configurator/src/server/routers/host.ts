@@ -12,7 +12,8 @@ import {
 import { getErrorMessage } from '@/utils/exception-handling';
 import { AddSshKeysInput, ChangeHostnameInput, ChangePasswordInput, JoinWifiInput } from '@/zods/host-settings';
 
-const withErrors = async <T>(fn: () => Promise<T>): Promise<T> => {
+/** Passes the message on, and tells the client when the password was wrong. */
+export const withErrors = async <T>(fn: () => Promise<T>): Promise<T> => {
 	try {
 		return await fn();
 	} catch (e) {

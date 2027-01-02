@@ -13,6 +13,7 @@ const log = (message: string) => {
 // The service sets these from ~/printer_data/systemd/ratos-configurator.env.
 const environment = serverSchema
 	.pick({
+		KLIPPER_CONFIG_PATH: true,
 		KLIPPER_DIR: true,
 		MOONRAKER_DIR: true,
 		RATOS_CONFIGURATION_PATH: true,

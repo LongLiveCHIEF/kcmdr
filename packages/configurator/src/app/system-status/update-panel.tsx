@@ -27,6 +27,7 @@ const START_TIMEOUT_MS = 20 * 1000;
 
 const stepLabels: Record<UpdaterStepId, string> = {
 	check: 'Check the printer',
+	backup: 'Back up your settings',
 	configurator: 'Update RatOS Configurator',
 	kalico: 'Update Kalico',
 	moonraker: 'Update Moonraker',

@@ -60,7 +60,7 @@ sudo ln -s "$PWD/packages/cli/bin/ratos" "/usr/local/bin/ratos"
 
 Run tasks with nx from the workspace root:
 
-* `pnpm nx run ratos-configurator:dev` to run the development server with a mock printer: configured, with boards attached and updates available. Updating, flashing, and network and login changes are simulated. The mock host's password is `raspberry`.
+* `pnpm nx run ratos-configurator:dev` to run the development server with a mock printer: configured, with boards attached and updates available. Updating, flashing, scheduled backups, and network and login changes are simulated. The mock host's password is `raspberry`.
 * `pnpm nx run ratos-configurator:dev:blank` to run it with a printer that has not been set up yet and has no boards
 * `pnpm nx run ratos-configurator:dev:printer` to run it with the Moonraker and folders from your `.env.local`
 * `pnpm nx run-many -t test -p ratos-configurator ratos-cli` to run the tests
