@@ -35,7 +35,7 @@ import { PSDResult } from '@/app/analysis/_worker/psd';
 import { LiveGcodeResponse } from '@/components/common/live-gcode-response';
 
 SciChartSurface.configure({
-	wasmUrl: '/configure/scichart2d.wasm',
+	wasmUrl: '/ratos/scichart2d.wasm',
 });
 
 export const useRealtimeAnalysisChart = (

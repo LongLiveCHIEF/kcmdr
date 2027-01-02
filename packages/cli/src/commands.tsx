@@ -519,7 +519,7 @@ const doctor = program
 			/>,
 		);
 		await $$`sudo systemctl restart ratos-configurator`;
-		await $$`sleep 1 && curl -s -o /dev/null --retry 20 --retry-all-errors --retry-delay 1 --retry-max-time 60 "http://localhost:3000/configure" &> /dev/null`;
+		await $$`sleep 1 && curl -s -o /dev/null --retry 20 --retry-all-errors --retry-delay 1 --retry-max-time 60 "http://localhost:3000/ratos" &> /dev/null`;
 		steps.push({ name: 'Restarted RatOS configurator', status: 'success' });
 		rerender(
 			<InstallProgressUI

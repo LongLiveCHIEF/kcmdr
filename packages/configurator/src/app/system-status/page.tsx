@@ -6,7 +6,9 @@ import { Button } from '@/components/common/button';
 import { Card } from '@/components/common/card';
 import { ErrorMessage } from '@/components/common/error-message';
 import { Spinner } from '@/components/common/spinner';
-import type { BoardFirmwareStatus, ComponentState, ComponentStatus } from '@/server/helpers/system-status';
+import type { ComponentState, ComponentStatus } from '@/server/helpers/component-status';
+import type { BoardFirmwareStatus } from '@/server/helpers/system-status';
+import { isUpdateNeeded, UpdatePanel } from '@/app/system-status/update-panel';
 import { trpc } from '@/utils/trpc';
 
 const REFETCH_INTERVAL_MS = 60 * 1000;
@@ -19,11 +21,21 @@ const stateBadges: Record<ComponentState, { label: string; color: BadgeProps['co
 	unknown: { label: 'Unknown', color: 'gray' },
 };
 
-const mainsailUpdateLink = (
-	<a href="/machine" className="font-semibold text-brand-400 underline">
-		Update it in Mainsail
-	</a>
-);
+/** Where to install an update: the button on this page, or Mainsail on printers without the updater. */
+const UpdateHint: React.FC<{ suffix?: string }> = ({ suffix = '' }) => {
+	const updater = trpc.updaterStatus.useQuery(undefined, { trpc: { context: { skipBatch: true } } });
+	if (updater.data?.installed) {
+		return <>Use Update RatOS above to update it{suffix}.</>;
+	}
+	return (
+		<>
+			<a href="/machine" className="font-semibold text-brand-400 underline">
+				Update it in Mainsail
+			</a>
+			{suffix}.
+		</>
+	);
+};
 
 const Row: React.FC<{
 	name: string;
@@ -51,7 +63,7 @@ const RepoRow: React.FC<{ name: string; status: ComponentStatus; divergedHint: s
 	const { name, status, divergedHint } = props;
 	return (
 		<Row name={name} detail={versionDetail(status, 'Expected')} state={status.state}>
-			{status.state === 'outdated' && <>{mainsailUpdateLink} to match this RatOS version.</>}
+			{status.state === 'outdated' && <UpdateHint suffix=" to match this RatOS version" />}
 			{status.state === 'ahead' && 'This version has not been tested with this RatOS version.'}
 			{status.state === 'diverged' && divergedHint}
 			{status.state === 'unknown' &&
@@ -82,6 +94,29 @@ const Section: React.FC<React.PropsWithChildren<{ title: string }>> = ({ title, 
 	</section>
 );
 
+/** Leads to the setup wizard, as long as no machine has been configured. */
+const ConfigureMachine: React.FC<{ isUpdateNeeded: boolean }> = (props) => {
+	const isConfigured = trpc.isMachineConfigured.useQuery(undefined, { trpc: { context: { skipBatch: true } } });
+	if (isConfigured.data !== false) {
+		return null;
+	}
+	return (
+		<Card className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+			<div className="min-w-0 flex-1">
+				<h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">No machine configured</h2>
+				<p className="text-sm text-muted-foreground">
+					{props.isUpdateNeeded
+						? 'Install the update below first, then set up your machine.'
+						: 'Set up your machine to start using RatOS.'}
+				</p>
+			</div>
+			<Button variant="primary" href="/wizard">
+				Configure New Machine
+			</Button>
+		</Card>
+	);
+};
+
 export default function SystemStatusPage() {
 	const status = trpc.systemStatus.useQuery(undefined, { refetchInterval: REFETCH_INTERVAL_MS });
 	const data = status.data;
@@ -96,6 +131,8 @@ export default function SystemStatusPage() {
 					<RefreshCw className="h-4 w-4" /> Refresh
 				</Button>
 			</header>
+			<ConfigureMachine isUpdateNeeded={data != null && isUpdateNeeded(data)} />
+			<UpdatePanel status={data} onFinished={() => status.refetch()} />
 			{status.isError && <ErrorMessage>{status.error.message}</ErrorMessage>}
 			{status.isLoading && <Spinner />}
 			{data && (
@@ -107,7 +144,7 @@ export default function SystemStatusPage() {
 								detail={versionDetail(data.configurator, 'Latest')}
 								state={data.configurator.state}
 							>
-								{data.configurator.state === 'outdated' && <>{mainsailUpdateLink}.</>}
+								{data.configurator.state === 'outdated' && <UpdateHint />}
 							</Row>
 							<RepoRow
 								name="Kalico"

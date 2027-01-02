@@ -73,11 +73,14 @@ sed "s|@BASE_USER@|${BASE_USER}|g" /files/ratos/ratos-configurator.service \
     > /etc/systemd/system/ratos-configurator.service
 systemctl_if_exists enable ratos-configurator.service
 
-# Let Moonraker restart the configurator after updates
+# Let Moonraker restart the configurator after updates, and start the updater (ratos-install.sh
+# installs its service)
 ASVC="${USER_HOME}/printer_data/moonraker.asvc"
-if ! grep -qx "ratos-configurator" "${ASVC}" 2>/dev/null; then
-    echo "ratos-configurator" | as_user tee -a "${ASVC}" > /dev/null
-fi
+for service in ratos-configurator ratos-updater; do
+    if ! grep -qx "${service}" "${ASVC}" 2>/dev/null; then
+        echo "${service}" | as_user tee -a "${ASVC}" > /dev/null
+    fi
+done
 
 ########################################
 # Privileges for configurator scripts  #
@@ -165,7 +168,7 @@ sudo -u "${BASE_USER}" -H env RATOS_ENV_FILE="${ENV_FILE}" NODE_ENV=production N
 SERVER_PID=$!
 
 # Next.js runs the configurator's startup (extension registration and linking) before it answers.
-if ! timeout 300 bash -c 'until curl -s -o /dev/null "http://localhost:3000/configure"; do sleep 2; done'; then
+if ! timeout 300 bash -c 'until curl -s -o /dev/null "http://localhost:3000/ratos"; do sleep 2; done'; then
     echo "The RatOS configurator did not start:" >&2
     cat "${SERVER_LOG}" >&2
     exit 1

@@ -14,13 +14,21 @@ export default defineNextConfig({
 	reactStrictMode: true,
 	distDir: 'dist',
 	cleanDistDir: true,
-	basePath: '/configure',
+	basePath: '/ratos',
 	eslint: {
 		dirs: ["src/pages", "src/app", "src/server", "src/recoil", "src/data", "src/helpers", "src/hooks", "src/moonraker", "src/__tests__", "src/components", "src/templates", "src/utils", "src/zods"],
 	},
 	publicRuntimeConfig: {
 		// Will be available on both server and client
-		basePath: '/configure',	
+		basePath: '/ratos',	
+	},
+	redirects: async () => {
+		// The configurator opens on the System Status page.
+		return [
+			{ source: '/', destination: '/system-status', permanent: false },
+			// The address before RatOS 3
+			{ source: '/configure/:path*', destination: '/ratos/:path*', basePath: false, permanent: false },
+		];
 	},
 	headers: async () => {
 		return [

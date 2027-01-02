@@ -40,7 +40,7 @@ export const ADXL_STREAM_BUFFER_SIZE = 128;
 const historyCount = 200;
 
 SciChartSurface.configure({
-	wasmUrl: '/configure/scichart2d.wasm',
+	wasmUrl: '/ratos/scichart2d.wasm',
 });
 SciChartSurface.UseCommunityLicense();
 const theme = new ChartTheme();

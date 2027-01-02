@@ -27,7 +27,7 @@ import { SciChartReact } from 'scichart-react';
 import deepEqual from 'deep-equal';
 
 SciChartSurface.configure({
-	wasmUrl: '/configure/scichart2d.wasm',
+	wasmUrl: '/ratos/scichart2d.wasm',
 });
 
 interface MacroChartPreviewProps {

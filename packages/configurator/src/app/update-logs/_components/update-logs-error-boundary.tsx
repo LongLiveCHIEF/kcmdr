@@ -15,7 +15,7 @@ interface UpdateLogsErrorFallbackProps {
 
 const UpdateLogsErrorFallback: React.FC<UpdateLogsErrorFallbackProps> = ({ error, resetErrorBoundary }) => {
 	const handleDownloadDebugInfo = () => {
-		window.location.href = '/configure/api/debug-zip';
+		window.location.href = '/ratos/api/debug-zip';
 	};
 
 	return (

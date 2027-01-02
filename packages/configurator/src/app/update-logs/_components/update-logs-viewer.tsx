@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { trpc } from '@/utils/trpc';
 import { twMerge } from 'tailwind-merge';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
@@ -12,23 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 import { Label } from '@/components/ui/label';
 
-import {
-	AlertCircle,
-	CheckCircle,
-	Clock,
-	Download,
-	RefreshCw,
-	Trash2,
-	FileText,
-	Eye,
-	EyeOff,
-	FileClock,
-	FileCode,
-	FileJson,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle, Clock, Download, RefreshCw, Trash2, FileText, Eye, EyeOff } from 'lucide-react';
 import { formatBytes } from '@/helpers/util';
 import { Modal } from '@/components/common/modal';
-import { AnimatedContainer } from '@/components/common/animated-container';
+import { DebugFileList } from '@/components/debug-file-list';
 
 interface LogEntry {
 	level: number;
@@ -244,37 +231,11 @@ const LogSummaryHeader: React.FC<{ summary: LogSummary; onRefresh: () => void; o
 							<p className="text-sm font-medium leading-6 text-white">Actions</p>
 							<div className="mt-2">
 								<Modal
-									onClick={() => (window.location.href = '/configure/api/debug-zip')}
+									onClick={() => (window.location.href = '/ratos/api/debug-zip')}
 									title="This archive may contain sensitive information"
 									wide={true}
 									body="Please inspect the contents of the zip before posting it publically. Make sure you use Moonraker Secrets if configuring moonraker for third party services."
-									content={
-										<AnimatedContainer>
-											<h3 className="mb-1 font-medium tracking-tight">The following files will be zipped</h3>
-											<ul className="grid gap-2 pb-2 text-muted-foreground">
-												<Suspense fallback={<Spinner />}>
-													{trpc.debugFileList.useSuspenseQuery()[0].map((file) => {
-														return (
-															<li key={file.path} className="flex items-center gap-2 text-sm">
-																{(file.name.endsWith('.log') || file.name.split('.').slice(-2)[0] === 'log') && (
-																	<FileClock className="h-4 w-4 flex-shrink-0 text-zinc-100/40" aria-hidden="true" />
-																)}
-																{file.name.endsWith('.cfg') && (
-																	<FileCode className="h-4 w-4 flex-shrink-0 text-zinc-100/40" aria-hidden="true" />
-																)}
-																{file.name.endsWith('.json') && (
-																	<FileJson className="h-4 w-4 flex-shrink-0 text-zinc-100/40" aria-hidden="true" />
-																)}
-																<span>
-																	{file.orgPath.replace('/home/pi', '~')} ({formatBytes(file.size)})
-																</span>
-															</li>
-														);
-													})}
-												</Suspense>
-											</ul>
-										</AnimatedContainer>
-									}
+									content={<DebugFileList />}
 									buttonLabel="I understand"
 								>
 									<Button variant="outline" size="sm">

@@ -3,13 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { getConfiguratorStatus, getRepoStatus, parsePinnedCommit } from '@/server/helpers/component-status';
 import {
 	findBoardBySerial,
 	getBoardStatuses,
-	getConfiguratorStatus,
 	getFirmwareCommit,
-	getRepoStatus,
-	parsePinnedCommit,
 	type SystemStatus,
 } from '@/server/helpers/system-status';
 import { getAttentionItems } from '@/helpers/system-status';

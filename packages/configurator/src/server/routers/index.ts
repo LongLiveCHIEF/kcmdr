@@ -17,6 +17,8 @@ import { updateLogsRouter } from '@/server/routers/update-logs';
 import { getDebugZipFiles } from '@/pages/api/debug-zip';
 import { getInstalledConfiguratorVersion } from '@/server/helpers/version';
 import { getSystemStatus } from '@/server/helpers/system-status';
+import { hasLastPrinterSettings } from '@/server/helpers/printer-settings';
+import { getUpdaterStatus } from '@/server/helpers/updater-state';
 import { serverSchema } from '@/env/schema.mjs';
 
 export const appRouter = router({
@@ -43,6 +45,11 @@ export const appRouter = router({
 	}),
 	systemStatus: publicProcedure.query(async () => {
 		return await getSystemStatus(serverSchema.parse(process.env), await getBoards());
+	}),
+	isMachineConfigured: publicProcedure.query(() => hasLastPrinterSettings()),
+	// Read-only. The browser starts the updater through Moonraker, so that Moonraker decides who may.
+	updaterStatus: publicProcedure.query(async () => {
+		return await getUpdaterStatus(serverSchema.parse(process.env).RATOS_DATA_DIR);
 	}),
 	klipperVersion: publicProcedure.query(async () => {
 		return (await promisify(exec)('git describe --tags --always', { cwd: process.env.KLIPPER_DIR }).then(({ stdout }) =>

@@ -5,7 +5,7 @@
 	"scripts": {
 		"dev": "pnpm run copyScichartData && next dev | pino-pretty -c",
 		"build": "pnpm run copyScichartData && next build",
-		"start": "sleep 1 && curl -s -o /dev/null --retry 20 --retry-all-errors --retry-delay 1 --retry-max-time 60 \"http://localhost:3000/configure\" &> /dev/null &\nnext start",
+		"start": "sleep 1 && curl -s -o /dev/null --retry 20 --retry-all-errors --retry-delay 1 --retry-max-time 60 \"http://localhost:3000/ratos\" &> /dev/null &\nnext start",
 		"lint": "next lint",
 		"lint:fix": "next lint --fix",
 		"lint:ci": "next lint --format json --output-file eslint_report.json .",
@@ -169,10 +169,39 @@
 		"tsx": "^4.7.0",
 		"typescript": "5.5.2",
 		"vite-tsconfig-paths": "^4.3.2",
-		"vitest": "^1.6.0"
+		"vitest": "^1.6.0",
+		"ws": "8.18.0"
 	},
 	"nx": {
 		"targets": {
+			"dev": {
+				"executor": "nx:run-commands",
+				"continuous": true,
+				"cache": false,
+				"dependsOn": [
+					{
+						"projects": [
+							"ratos-cli"
+						],
+						"target": "build"
+					}
+				],
+				"options": {
+					"cwd": "{projectRoot}"
+				},
+				"defaultConfiguration": "mock",
+				"configurations": {
+					"mock": {
+						"command": "pnpm run copyScichartData && node scripts/dev/index.mjs"
+					},
+					"blank": {
+						"command": "pnpm run copyScichartData && node scripts/dev/index.mjs --blank"
+					},
+					"printer": {
+						"command": "pnpm run dev"
+					}
+				}
+			},
 			"build": {
 				"dependsOn": [],
 				"outputs": [

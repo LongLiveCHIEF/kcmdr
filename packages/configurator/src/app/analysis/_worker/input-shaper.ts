@@ -366,9 +366,9 @@ export async function fitShaper(
 }
 
 setWasmPaths({
-	'tfjs-backend-wasm.wasm': '/configure/tfjs-backend-wasm.wasm',
-	'tfjs-backend-wasm-simd.wasm': '/configure/tfjs-backend-wasm-simd.wasm',
-	'tfjs-backend-wasm-threaded-simd.wasm': '/configure/tfjs-backend-wasm-threaded-simd.wasm',
+	'tfjs-backend-wasm.wasm': '/ratos/tfjs-backend-wasm.wasm',
+	'tfjs-backend-wasm-simd.wasm': '/ratos/tfjs-backend-wasm-simd.wasm',
+	'tfjs-backend-wasm-threaded-simd.wasm': '/ratos/tfjs-backend-wasm-threaded-simd.wasm',
 });
 export async function findBestShaper(
 	jobId: number,

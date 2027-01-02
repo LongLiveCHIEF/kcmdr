@@ -2,10 +2,10 @@
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback, useEffect } from 'react';
 import type { Route } from 'next';
-import { AreaChart, LucideProps, Monitor, Move3D, Video, Wand, Wand2, FileText, RefreshCw } from 'lucide-react';
+import { AreaChart, History, LucideProps, Move3D, Video, Wand, Wand2, FileText, HeartPulse } from 'lucide-react';
 
 export const useLocalPathname = () => {
-	const pathname = (usePathname() ?? '/').replace('/configure', '') as Route;
+	const pathname = (usePathname() ?? '/').replace('/ratos', '') as Route;
 	return pathname;
 };
 
@@ -28,12 +28,12 @@ export type NavigationItem = {
 };
 
 const routes: NavigationItem[] = [
+	{ name: 'System Status', href: '/system-status', current: false, icon: HeartPulse },
 	{ name: 'Setup Wizard', href: '/wizard', current: false, icon: Wand2 },
-	{ name: 'Dashboard', href: '/', current: false, icon: Monitor },
 	{ name: 'Motion', href: '/motion', current: false, icon: Move3D },
 	{ name: 'Visual Calibration (BETA)', href: '/calibration', current: false, icon: Video },
 	{ name: 'Realtime Analysis (BETA)', href: '/analysis', current: false, icon: AreaChart },
-	{ name: 'System Status', href: '/system-status', current: false, icon: RefreshCw },
+	{ name: 'History', href: '/history', current: false, icon: History },
 	{ name: 'Update Logs', href: '/update-logs', current: false, icon: FileText },
 	// { name: 'Boards', href: '/', current: false, icon: Cpu },
 	// { name: 'Toolhead', href: '/toolhead', current: false, icon: ArrowDownOnSquareIcon },
@@ -69,12 +69,13 @@ export const Redirecter: React.FC<RedirecterProps> = (props) => {
 	const isRouteActive = useIsRouteActive();
 
 	// Compute the redirect condition at render time but perform navigation from within an effect.
-	const shouldRedirect = !props.hasLastPrinterSettings && !isRouteActive('/wizard');
+	// Without a configured machine, only System Status (which links to the wizard) and the wizard are useful.
+	const shouldRedirect = !props.hasLastPrinterSettings && !isRouteActive('/wizard') && !isRouteActive('/system-status');
 
 	useEffect(() => {
 		if (shouldRedirect) {
 			// Router navigation updates state; schedule it after render to avoid React warnings.
-			router.replace('/wizard');
+			router.replace('/system-status');
 		}
 	}, [shouldRedirect, router]);
 

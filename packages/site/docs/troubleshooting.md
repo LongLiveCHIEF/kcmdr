@@ -10,11 +10,11 @@ You're not supposed to change `RatOS.cfg` or _any_ files inside the managed `Rat
 
 ## Klipper says the MCU is unable to connect
 
-Double check your USB connection, try another cable (the one that comes with the board usually works), and check that your firmware is flashed correctly using the RatOS configurator wizard at [http://RatOS.local/configure/wizard](http://RatOS.local/configure/wizard).
+Double check your USB connection, try another cable (the one that comes with the board usually works), and check that your firmware is flashed correctly using the RatOS configurator wizard at [http://RatOS.local/ratos/wizard](http://RatOS.local/ratos/wizard).
 
 ## I updated klipper and now i get an error!
 
-Check that your firmware is flashed correctly using the RatOS configurator wizard at [http://RatOS.local/configure/wizard](http://RatOS.local/configure/wizard).
+Check that your firmware is flashed correctly using the RatOS configurator wizard at [http://RatOS.local/ratos/wizard](http://RatOS.local/ratos/wizard).
 
 If you're still having issues, run the RatOS CLI doctor command to ensure your system is in a working state:
 

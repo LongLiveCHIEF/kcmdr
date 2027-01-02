@@ -126,6 +126,7 @@ ensure_service_permission()
         "crowsnest"
         "octoeverywhere"
         "ratos-configurator"
+        "ratos-updater"
     )
     
     # Create file if it doesn't exist
@@ -161,6 +162,65 @@ ensure_service_permission()
     else
         echo "All required service permissions already present"
     fi
+}
+
+# Installs the service behind "Update RatOS" on the System Status page. Moonraker starts it on request.
+install_updater_service()
+{
+	report_status "Installing the RatOS updater service..."
+	local unit_dir="${SCRIPT_DIR}/../systemd" user_home
+	user_home="$(dirname "${RATOS_PRINTER_DATA_DIR}")"
+
+	sed -e "s|@USER@|${RATOS_USERNAME}|g" -e "s|@HOME@|${user_home}|g" "${unit_dir}/ratos-updater.service" \
+		| $SUDO tee /etc/systemd/system/ratos-updater.service > /dev/null || return 1
+	$SUDO mkdir -p /etc/systemd/system/ratos-configurator.service.d || return 1
+	$SUDO install -m 0644 "${unit_dir}/ratos-configurator-updater.conf" \
+		/etc/systemd/system/ratos-configurator.service.d/updater.conf || return 1
+	# There is no running systemd while the image is built
+	if [ -d /run/systemd/system ]; then
+		$SUDO systemctl daemon-reload || return 1
+	fi
+	echo "RatOS updater service installed!"
+}
+
+# Makes the configurator available at /ratos on the address Mainsail (or Fluidd) uses
+install_nginx_route()
+{
+	report_status "Installing the RatOS configurator web address..."
+	local snippet="/etc/nginx/snippets/ratos-configurator.conf" site backup
+	if [ ! -d /etc/nginx/sites-available ]; then
+		echo "nginx isn't installed, skipping..."
+		return 0
+	fi
+	backup="$(mktemp -d)" || return 1
+
+	$SUDO install -D -m 0644 "${SCRIPT_DIR}/../nginx/ratos-configurator.conf" "$snippet" || return 1
+	for site in mainsail fluidd; do
+		if [ ! -f "/etc/nginx/sites-available/${site}" ] || grep -qF "$snippet" "/etc/nginx/sites-available/${site}"; then
+			continue
+		fi
+		cp "/etc/nginx/sites-available/${site}" "${backup}/${site}" || return 1
+		$SUDO sed -i "0,/^[[:space:]]*location \/ {/s||    include ${snippet};\n\n&|" "/etc/nginx/sites-available/${site}" || return 1
+		if ! grep -qF "$snippet" "/etc/nginx/sites-available/${site}"; then
+			echo "Could not add the configurator to the ${site} site"
+			return 1
+		fi
+	done
+
+	if ! $SUDO nginx -t; then
+		echo "nginx rejected the configuration, restoring the previous one"
+		for site in "${backup}"/*; do
+			[ -f "$site" ] && $SUDO cp "$site" "/etc/nginx/sites-available/$(basename "$site")"
+		done
+		rm -rf "$backup"
+		return 1
+	fi
+	rm -rf "$backup"
+	# There is no running systemd while the image is built
+	if [ -d /run/systemd/system ]; then
+		$SUDO systemctl reload nginx || return 1
+	fi
+	echo "The RatOS configurator is available at /ratos"
 }
 
 patch_klipperscreen_service_restarts()

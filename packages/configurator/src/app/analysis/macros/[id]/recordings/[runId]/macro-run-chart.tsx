@@ -24,7 +24,7 @@ import {
 } from '@/app/analysis/macros/hooks';
 
 SciChartSurface.configure({
-	wasmUrl: '/configure/scichart2d.wasm',
+	wasmUrl: '/ratos/scichart2d.wasm',
 });
 
 interface MacroRunChartProps {

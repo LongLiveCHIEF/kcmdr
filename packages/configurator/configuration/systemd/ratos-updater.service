@@ -1,0 +1,23 @@
+# Installs RatOS updates and flashes boards. Started on request through Moonraker, never at boot.
+# install_updater_service in scripts/ratos-common.sh installs this file.
+[Unit]
+Description=RatOS Updater
+Documentation=https://os.ratrig.com/
+After=network-online.target
+
+[Service]
+Type=exec
+User=@USER@
+# The update replaces ~/ratos-configurator, so run a copy from outside of it.
+RuntimeDirectory=ratos-updater
+WorkingDirectory=/
+EnvironmentFile=@HOME@/printer_data/systemd/ratos-configurator.env
+Environment=NODE_ENV=production
+ExecStartPre=/bin/cp @HOME@/ratos-configurator/packages/cli/dist/updater.mjs /run/ratos-updater/updater.mjs
+ExecStart=/usr/bin/node /run/ratos-updater/updater.mjs
+# Exit code 75: a new release was installed, and its updater has to finish the update.
+SuccessExitStatus=75
+RestartForceExitStatus=75
+RestartSec=1
+StandardOutput=append:/var/log/ratos-updater.log
+StandardError=append:/var/log/ratos-updater.log
